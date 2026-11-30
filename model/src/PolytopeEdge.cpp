@@ -104,7 +104,7 @@ void PolytopeEdge::setGLUniforms(QOpenGLShaderProgram& program, int indexCurrent
 
 const std::string PolytopeEdge::getVertexShader() const
 {
-	return PolytopeShaderBuilder::buildVertexShader();
+	return PolytopeShaderBuilder::buildVertexShader(PolytopeShaderBuilder::PolytopeShaderStyle::Edge);
 }
 
 const std::string PolytopeEdge::getFragmentShader() const

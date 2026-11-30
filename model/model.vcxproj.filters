@@ -92,12 +92,12 @@
     <ClInclude Include="include\model\cylinder.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\PolytopeEdge.cpp">
-      <Filter>Source Files</Filter>
+    <ClInclude Include="include\model\PolytopeEdgeVertexShader.glsl">
+      <Filter>Resource Files</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="include\model\PolytopeVertexShader.glsl">
+    <None Include="include\model\PolytopeNodeVertexShader.glsl">
       <Filter>Resource Files</Filter>
     </None>
   </ItemGroup>

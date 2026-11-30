@@ -87,7 +87,7 @@ void VerticeSet::setGLUniforms(QOpenGLShaderProgram& program, int indexCurrentPr
 
 const std::string VerticeSet::getVertexShader() const
 {
-	return PolytopeShaderBuilder::buildVertexShader();
+	return PolytopeShaderBuilder::buildVertexShader(PolytopeShaderBuilder::PolytopeShaderStyle::Node);
 }
 
 const std::string VerticeSet::getFragmentShader() const

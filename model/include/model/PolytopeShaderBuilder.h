@@ -16,11 +16,30 @@ public:
 		Face
 	};
 
-	static std::string buildVertexShader()
+	static std::string buildVertexShader(PolytopeShaderStyle style)
 	{
-		std::string shader =
-#include "PolytopeVertexShader.glsl"
-			;
+		std::string shader;
+		switch (style)	
+		{
+		case PolytopeShaderBuilder::PolytopeShaderStyle::Node:
+			shader =
+#include "PolytopeNodeVertexShader.glsl"
+				;
+			break;
+		case PolytopeShaderBuilder::PolytopeShaderStyle::Edge:
+			shader =
+#include "PolytopeEdgeVertexShader.glsl"
+				;
+			break;
+		case PolytopeShaderBuilder::PolytopeShaderStyle::Face:
+//			shader =
+//#include "PolytopeFaceVertexShader.glsl"
+//				;
+			break;
+		default:
+			break;
+		}
+
 		return shader;
 	}
 

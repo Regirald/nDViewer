@@ -151,6 +151,7 @@
     <ClInclude Include="include\model\cylinder.h" />
     <ClInclude Include="include\model\GeneralFragmentShader.glsl" />
     <ClInclude Include="include\model\GeneralVertexShader.glsl" />
+    <ClInclude Include="include\model\PolytopeEdgeVertexShader.glsl" />
     <ClInclude Include="include\model\ImplicitFunctionSet.h" />
     <ClInclude Include="include\model\PolytopeNodeLight.h" />
     <ClInclude Include="include\model\PolytopeEdge.h" />
@@ -167,7 +168,7 @@
     <ClInclude Include="include\model\ImplicitFunctionOperator.h" />
     <ClInclude Include="include\model\Mesh.h" />
     <ClInclude Include="include\model\sphere.h" />
-    <None Include="include\model\PolytopeVertexShader.glsl" />
+    <None Include="include\model\PolytopeNodeVertexShader.glsl" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <Import Project="$(QtMsBuild)\qt.targets" Condition="Exists('$(QtMsBuild)\qt.targets')" />
