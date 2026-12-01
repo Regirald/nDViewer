@@ -27,8 +27,8 @@ void VerticesRenderer<Dim>::initializeGLResources(bool fullShadedRendering)
 template <size_t Dim>
 void VerticesRenderer<Dim>::render(const ndv::RenderContext& context)
 {
-	if (m_renderer)
-		m_renderer->render(context);
+	//if (m_renderer)
+	//	m_renderer->render(context);
 }
 
 template class VerticesRenderer<2>;

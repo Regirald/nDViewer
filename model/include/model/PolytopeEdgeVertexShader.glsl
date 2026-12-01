@@ -25,42 +25,30 @@ layout(std430, binding = 1) buffer PolytopeEdgeData
 
 void main()
 {
-    vec3 centerWorld;
-    float boundingRadius = u_radius;
 
     int edgeOffset = u_currentSphereIndex * 2;
     vec3 a = u_edgeVertices[edgeOffset].xyz;
     vec3 b = u_edgeVertices[edgeOffset + 1].xyz;
-    vec3 halfEdge = (b - a) * 0.5;
+    float semiLength = length(b - a) * 0.5;
+    vec3 centerEdge = (a + b) * 0.5;
 
-    centerWorld = (a + b) * 0.5;
-    boundingRadius = sqrt(dot(halfEdge, halfEdge) + u_radius * u_radius);
-
-
-    // Direction from camera to sphere center
-    vec3 viewDir = normalize(centerWorld - u_cameraPos);
-
-    float d = length(centerWorld - u_cameraPos);
-    float r = boundingRadius;
-
-    if (d - r < 0.0) // Camera is inside the sphere -> quad go full scree
-    {
-        gl_Position = vec4(a_quadPosition, 0.0, 1.0);
-        v_uv = (gl_Position.xy / gl_Position.w) * 0.5 + 0.5;
-        return; 
-    }
-
-    d = max(d, r * 1.01);
-    float billboardRadius = r * d / sqrt(d * d - r * r);
-
-    // Camera-facing orthonormal basis
+    vec3 viewDir = normalize(centerEdge - u_cameraPos);
     vec3 right = normalize(cross(viewDir, normalize(u_invView[1].xyz)));
     vec3 up = normalize(cross(right, viewDir));
 
-    // Construct billboard vertex
-    vec3 worldPosition = centerWorld + (right * a_quadPosition.x + up * a_quadPosition.y) * billboardRadius;
+    vec3 ab = b - a;
+    vec3 ab_up = normalize(cross(ab, viewDir));
+    vec3 ab_right = normalize(cross(viewDir, ab_up));
+    
+    
+    vec3 worldPosition = centerEdge 
+                        + ab_right * a_quadPosition.x * (semiLength * dot(ab_right, ab) + u_radius)
+                        + ab_up * a_quadPosition.y * (semiLength * dot(ab_up, ab) + u_radius);
 
+
+   
     gl_Position = u_viewProjection * vec4(worldPosition, 1.0);
+
 
     v_uv = (gl_Position.xy / gl_Position.w) * 0.5 + 0.5;
 }

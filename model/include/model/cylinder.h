@@ -34,9 +34,9 @@ public:
 
 	const std::string buildSDF() const override {
 		return "float " + m_dstFunctionName + "(vec3 p) {\n"
-			"    vec3 a = " + m_uniformsNames[0] + ";\n"
-			"    vec3 b = " + m_uniformsNames[1] + ";\n"
-			"    float r = " + m_uniformsNames[2] + ";\n"
+			"    vec3 a = " + m_uniformsNames[2] + ";\n"
+			"    vec3 b = " + m_uniformsNames[3] + ";\n"
+			"    float r = " + m_uniformsNames[4] + ";\n"
 			"    vec3 ab = b - a;\n"
 			"    float c2 = dot(ab, ab);\n"
 			"    float t = c2 > 1e-8 ? clamp(dot(p - a, ab) / c2, 0.0, 1.0) : 0.0;\n"
@@ -46,16 +46,16 @@ public:
 
 	const std::string buildUniforms() const override {
 		return ImplicitFunction<3>::buildUniforms()
-			+ "uniform vec3 " + m_uniformsNames[0] + ";\n"
-			+ "uniform vec3 " + m_uniformsNames[1] + ";\n"
-			+ "uniform float " + m_uniformsNames[2] + ";\n";
+			+ "uniform vec3 " + m_uniformsNames[2] + ";\n"
+			+ "uniform vec3 " + m_uniformsNames[3] + ";\n"
+			+ "uniform float " + m_uniformsNames[4] + ";\n";
 	}	
 
 	void setGLUniforms(QOpenGLShaderProgram& program) const override {
 		ImplicitFunction<3>::setGLUniforms(program);
-		program.setUniformValue(m_uniformsNames[0].c_str(), QVector3D(m_a[0], m_a[1], m_a[2]));
-		program.setUniformValue(m_uniformsNames[1].c_str(), QVector3D(m_b[0], m_b[1], m_b[2]));
-		program.setUniformValue(m_uniformsNames[2].c_str(), m_radius);
+		program.setUniformValue(m_uniformsNames[2].c_str(), QVector3D(m_a[0], m_a[1], m_a[2]));
+		program.setUniformValue(m_uniformsNames[3].c_str(), QVector3D(m_b[0], m_b[1], m_b[2]));
+		program.setUniformValue(m_uniformsNames[4].c_str(), m_radius);
 	}
 
 	void setRadius(float radius) {

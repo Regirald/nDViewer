@@ -1,122 +1,67 @@
 
 #version 330 core
 
-in vec2 v_uv;
+#extension GL_ARB_shader_storage_buffer_object : require
 
-uniform vec3 u_cameraPos;
-uniform vec3 u_lightDir;
-uniform vec3 u_face_normal;
-uniform mat4 u_view;
+layout(location = 0) in vec2 a_quadPosition;
+noperspective out vec2 v_uv;
+
+// Camera
+uniform mat4 u_viewProjection;
 uniform mat4 u_invView;
-uniform mat4 u_projection;
-uniform mat4 u_invProjection;
-
-uniform float u_maxDistance;
-uniform int u_maxSteps;
-uniform float u_epsilon;
-
-uniform vec3 u_boundsMin_2;
-uniform vec3 u_boundsMax_3;
-uniform float u_radius_4;
-uniform vec3 u_center_5;
-uniform vec3 u_boundsMin_6;
-uniform vec3 u_boundsMax_7;
-uniform float u_radius_8;
-uniform vec3 u_center_9;
-uniform vec3 u_boundsMin;
-uniform vec3 u_boundsMax;
-uniform float u_k;
+uniform vec3 u_cameraPos;
 
 
-float sampleSDF_0(vec3 p)
+// Sphere selection
+uniform int u_currentSphereIndex;
+uniform float u_radius;
+uniform bool u_isEdge;
+
+// Edge endpoint data: two consecutive vec4 values per edge
+layout(std430, binding = 1) buffer PolytopeEdgeData
 {
-    return length(p - u_center) - u_radius;
-}
-float sampleSDF_1(vec3 p)
-{
-    return length(p - u_center) - u_radius;
-}
-float sampleSDF(vec3 p)
-{
-    float d1 = sampleSDF_0(p);
-    float d2 = sampleSDF_1(p);
-    float k = u_k;
-    if (k <= 0.0) return min(d1, d2);
-    float h = clamp(0.5 + 0.5*(d2 - d1)/k, 0.0, 1.0);
-    return mix(d2, d1, h) - k*h*(1.0 - h);
-}
-
-
-bool intersectAABB(vec3 ro, vec3 rd, out float tmin, out float tmax)
-{
-	vec3 invDir = 1.0 / rd;
-	vec3 t0 = (u_boundsMin - ro) * invDir;
-	vec3 t1 = (u_boundsMax - ro) * invDir;
-
-	vec3 tsmaller = min(t0, t1);
-	vec3 tbigger = max(t0, t1);
-
-	tmin = max(max(tsmaller.x, tsmaller.y), tsmaller.z);
-	tmax = min(min(tbigger.x, tbigger.y), tbigger.z);
-
-	return tmax > max(tmin, 0.0);
-}
-
-vec3 estimateNormal(vec3 p)
-{
-	float e = 0.002;
-
-	return normalize(vec3(
-		sampleSDF(p + vec3(e, 0, 0)) - sampleSDF(p - vec3(e, 0, 0)),
-		sampleSDF(p + vec3(0, e, 0)) - sampleSDF(p - vec3(0, e, 0)),
-		sampleSDF(p + vec3(0, 0, e)) - sampleSDF(p - vec3(0, 0, e))
-	));
-}
-
-vec4 shadeSurface(vec3 p, vec3 rayDir)
-{
-	vec3 n = estimateNormal(p);
-	vec3 rayDirReflected = reflect(rayDir, n);
-	float intensity = dot(u_lightDir, rayDirReflected);
-	vec3 white = vec3(0.85);
-	vec3 grey = vec3(0.75);
-	vec3 color = grey * (1.0 - intensity) + white * intensity;
-	return vec4(color, 1.0);
-}
+    vec4 u_edgeVertices[];
+};
 
 void main()
 {
-	vec2 ndc = v_uv * 2.0 - 1.0;
-	vec4 rayClip = vec4(ndc, -1.0, 1.0);
-	vec4 rayView = u_invProjection * rayClip;
-	rayView /= rayView.w;
-	vec3 rayDir = normalize((u_invView * vec4(rayView.xyz, 0.0)).xyz);
-	vec3 rayOrigin = u_cameraPos;
 
-	float tmin, tmax;
-	if (!intersectAABB(rayOrigin, rayDir, tmin, tmax))
-		discard;
+    int edgeOffset = u_currentSphereIndex * 2;
+    vec3 a = u_edgeVertices[edgeOffset].xyz;
+    vec3 b = u_edgeVertices[edgeOffset + 1].xyz;
+    vec3 centerEdge = (a + b) * 0.5;
+    vec4 a_proj = u_viewProjection * vec4(a, 1.0);
+    vec4 b_proj = u_viewProjection * vec4(b, 1.0);
+    float semiLength_proj = length(b_proj - a_proj) * 0.5;
+    vec4 center_proj = u_viewProjection * vec4((a + b) * 0.5, 1.0);
 
-	float t = max(tmin, 0.0);
-	for (int i = 0; i < u_maxSteps; ++i)
-	{
-		vec3 p = rayOrigin + t * rayDir;
-		float d = sampleSDF(p);
+    vec2 right_proj = normalize(b_proj.xy / b_proj.w - a_proj.xy / a_proj.w);
+    vec2 up_proj = vec2(-right_proj.y, right_proj.x);    
 
-		if (abs(d) < u_epsilon)
-		{
-			gl_FragColor = shadeSurface(p, rayDir);
 
-			vec4 clip = u_projection * u_view * vec4(p, 1.0);
-			float ndcDepth = clip.z / clip.w;
-			gl_FragDepth = ndcDepth * 0.5 + 0.5;
-			return;
-		}
 
-		t += max(abs(d) * 0.7, 0.001);
-		if (t > tmax || t > u_maxDistance)
-			break;
-	}
 
-	discard;
+
+
+    // Direction from camera to sphere center
+    vec3 viewDir = normalize(centerEdge - u_cameraPos);
+
+    // Camera-facing orthonormal basis
+    vec3 right = normalize(cross(viewDir, normalize(u_invView[1].xyz)));
+    vec3 up = normalize(cross(right, viewDir));
+
+    vec3 a_radius = a + right * u_radius;
+    vec3 b_radius = b + right * u_radius;
+    vec3 a_radius_proj = u_viewProjection * vec4(a_radius, 1.0);
+    vec3 b_radius_proj = u_viewProjection * vec4(b_radius, 1.0);
+    float a_radius_proj_length = length(a_radius_proj.xy / a_radius_proj.w - a_proj.xy / a_proj.w);
+    float b_radius_proj_length = length(b_radius_proj.xy / b_radius_proj.w - b_proj.xy / b_proj.w);
+
+    gl_Position = center_proj 
+                + (right_proj * a_quadPosition.x * (a_radius_proj_length + semiLength_proj)) 
+                + (up_proj * a_quadPosition.y * (b_radius_proj_length + semiLength_proj));
+
+
+    v_uv = (gl_Position.xy / gl_Position.w) * 0.5 + 0.5;
 }
+
