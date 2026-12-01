@@ -25,8 +25,6 @@ layout(std430, binding = 0) buffer VerticeSetData
 
 void main()
 {
-    float boundingRadius = u_radius;
-
      vec3 centerWorld = u_vertices[u_currentSphereIndex].xyz;
 
 
@@ -34,7 +32,7 @@ void main()
     vec3 viewDir = normalize(centerWorld - u_cameraPos);
 
     float d = length(centerWorld - u_cameraPos);
-    float r = boundingRadius;
+    float r = u_radius;
 
     if (d - r < 0.0) // Camera is inside the sphere -> quad go full scree
     {

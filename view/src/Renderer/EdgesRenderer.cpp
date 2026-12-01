@@ -24,7 +24,7 @@ void EdgesRenderer<Dim>::initializeGLResources(bool fullShadedRendering)
 	std::vector<Vec<3, float>> vertices_a_bis = {vertices_a[0]};
 	std::vector<Vec<3, float>> vertices_b_bis = { vertices_b[0] };
 
-	constexpr float radius = 0.2f;
+	constexpr float radius = 0.6f;
 	auto edgeSet = std::make_unique<PolytopeEdge>(vertices_a_bis, vertices_b_bis, radius);
 	m_renderer = std::make_unique<RenderImplicitFunctionSet<3>>(std::move(edgeSet));
 	m_renderer->initializeGLResources();

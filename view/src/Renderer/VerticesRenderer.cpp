@@ -17,9 +17,10 @@ void VerticesRenderer<Dim>::initializeGLResources(bool fullShadedRendering)
 		vertices.push_back(vertex);
 	}
 
+	std::vector<Vec<3, float>> vertices_bis = { vertices[0] };
 
 	constexpr float m_radius = 0.25f;
-	auto verticeSet = std::make_unique<VerticeSet>(vertices, m_radius);
+	auto verticeSet = std::make_unique<VerticeSet>(vertices_bis, m_radius);
 	m_renderer = std::make_unique<RenderImplicitFunctionSet<3>>(std::move(verticeSet));
 	m_renderer->initializeGLResources();
 }

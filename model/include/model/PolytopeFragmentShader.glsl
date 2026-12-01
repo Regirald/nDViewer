@@ -234,10 +234,23 @@ vec4 shadeSphere(vec3 p, vec3 center, vec3 rayDir)
     return shadeSurface(normalize(p - center), rayDir);
 }
 
-vec4 shadeEdge(vec3 normal, vec3 rayDir)
+vec4 shadeEdge(vec3 normal, vec3 rayDir, vec3 a, vec3 b, vec3 hitPosition)
 {
-    return shadeSurface(normal, rayDir);
-}
+    vec3 reflected = reflect(rayDir, normal); 
+
+    float intensity = clamp(dot(u_lightDir, reflected), 0.0, 1.0);
+
+    vec3 white = vec3(0.85);
+    vec3 red = vec3(0.75, 0.0, 0.0);    
+    vec3 blue = vec3(0.0, 0.0, 0.75);
+    vec3 ab = b - a;
+    float ratio = dot(hitPosition - a, ab) / dot(ab, ab);
+    vec3 color_ab = mix(red, blue, ratio);
+
+    vec3 color = mix(color_ab, white, intensity);
+
+    return vec4(color, 1.0);
+ }
 
 
 // --------------------------------------------------
@@ -255,10 +268,10 @@ void main()
     float t;
     vec3 normal;
 
+    vec3 a;
+    vec3 b;
     if (u_isEdge)
     {
-        vec3 a;
-        vec3 b;
         getEdgeEndpoints(a, b);
         if (!intersectCapsule(rayOrigin, rayDir, a, b, u_radius, t, normal))
         {
@@ -270,7 +283,8 @@ void main()
     {
         if (!intersectSphere(rayOrigin, rayDir, center, u_radius, t))
         {
-            discard;
+            gl_FragColor = vec4(1.0);
+            return;
         }
         normal = normalize(rayOrigin + t * rayDir - center);
     }
@@ -290,7 +304,7 @@ void main()
     gl_FragDepth = depth;
 
     gl_FragColor = u_isEdge
-        ? shadeEdge(normal, rayDir)
+        ? shadeEdge(normal, rayDir, a, b, hitPosition)
         : shadeSphere(hitPosition, center, rayDir);
 }
 )POLY_FRAG_SHADER"
