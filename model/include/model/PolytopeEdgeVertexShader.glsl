@@ -92,75 +92,82 @@ void main()
     float correctRadius_CA = r * da / sqrt(da * da - r * r);
     float correctRadius_CB = r * db / sqrt(db * db - r * r);
 
-    //plane coordinate system
-    vec3 UP_AB = normalize(cross(viewDir_a, ab));
-    vec3 UP_BA = normalize(cross(viewDir_b, ba));
-
-
-    vec3 RIGHT_A = normalize(cross(viewDir_a, UP_AB));
-    vec3 RIGHT_B = normalize(cross(viewDir_b, UP_BA));  
 
 
 
+    vec3 pointNear;
+    vec3 pointFar;
+    float correctRadiusNear;
+    float correctRadiusFar;
 
-    vec3 worldPosition_a = a + (RIGHT_A * correctRadius_CA * a_quadPosition.x) + (UP_AB * correctRadius_CA * a_quadPosition.y);
-    vec3 worldPosition_b = b + (-RIGHT_B * correctRadius_CB * a_quadPosition.x) + (UP_AB * correctRadius_CB * a_quadPosition.y);
-   
-    if (da < db && cameraOnEdgeProj_H < r)
+    if(da < db)
     {
-        worldPosition_a = a + (RIGHT_A * correctRadius_CA * a_quadPosition.x) + (UP_AB * correctRadius_CA * a_quadPosition.y);
-        gl_Position = u_viewProjection * vec4(worldPosition_a, 1.0);
+        pointNear = a;
+        pointFar = b;
+        correctRadiusNear = correctRadius_CA;
+        correctRadiusFar = correctRadius_CB;
+    }
+    else
+    {
+        pointNear = b;
+        pointFar = a;
+        correctRadiusNear = correctRadius_CB;
+        correctRadiusFar = correctRadius_CA;
+    }
+
+
+    vec3 viewDir_near = normalize(pointNear - u_cameraPos);
+    vec3 viewDir_far = normalize(pointFar - u_cameraPos);
+
+    vec3 RIGHT_NF = normalize(pointFar - pointNear);
+    vec3 UP_NF = normalize(cross(RIGHT_NF, viewDir_near));
+    vec3 RIGHT_NEAR = normalize(cross(UP_NF, viewDir_near));  //opposed to RIGHT_NF
+    vec3 RIGHT_FAR = normalize(cross(viewDir_far, UP_NF));  //along RIGHT_NF
+
+    vec3 pointNear_up = pointNear + UP_NF * correctRadiusNear;
+    vec3 pointNear_right = pointNear + RIGHT_NEAR * correctRadiusNear;
+    vec3 pointFar_right = pointFar + RIGHT_FAR * correctRadiusFar;
+
+
+    vec4 pointNear_proj = u_viewProjection * vec4(pointNear, 1.0);
+    vec4 pointFar_proj = u_viewProjection * vec4(pointFar, 1.0);
+    vec4 pointNear_up_proj = u_viewProjection * vec4(pointNear_up, 1.0);
+    vec4 pointNear_right_proj = u_viewProjection * vec4(pointNear_right, 1.0);
+    vec4 pointFar_right_proj = u_viewProjection * vec4(pointFar_right, 1.0);
+
+    vec2 ndc_near = pointNear_proj.xy / pointNear_proj.w;
+    vec2 ndc_far = pointFar_proj.xy / pointFar_proj.w;
+    vec2 ndc_near_up = pointNear_up_proj.xy / pointNear_up_proj.w;
+    vec2 ndc_near_right = pointNear_right_proj.xy / pointNear_right_proj.w;
+    vec2 ndc_far_right = pointFar_right_proj.xy / pointFar_right_proj.w;
+
+    vec2 RIGHT_NF_proj = normalize(ndc_far - ndc_near);
+    vec2 UP_NF_proj = normalize(ndc_near_up - ndc_near);
+
+    float correctRadius_Near_proj = length(ndc_near_up - ndc_near);
+
+    vec2 ndc;
+
+    if (cameraOnEdgeProj_H < r)
+    {
+        vec3 worldPosition_near = pointNear + (RIGHT_NEAR * correctRadiusNear * a_quadPosition.x) + (UP_NF * correctRadiusNear * a_quadPosition.y);
+        gl_Position = u_viewProjection * vec4(worldPosition_near, 1.0);
         v_uv = (gl_Position.xy / gl_Position.w) * 0.5 + 0.5;
         return;
     }
 
+    if (a_quadPosition.x > 0.0)
+    {
+        ndc = ndc_far_right + UP_NF_proj * correctRadius_Near_proj * a_quadPosition.y;
+    }
+    else
+    {
+        ndc = ndc_near_right + UP_NF_proj * correctRadius_Near_proj * a_quadPosition.y;
+    }
 
+    gl_Position = vec4(ndc, 0.0, 1.0);
 
-        vec4 projPosition_a = u_viewProjection * vec4(worldPosition_a, 1.0);
-        vec4 projPosition_b = u_viewProjection * vec4(worldPosition_b, 1.0);
-
-        vec2 ndc_a = projPosition_a.xy / projPosition_a.w;
-        vec2 ndc_b = projPosition_b.xy / projPosition_b.w;
-
-        vec2 AB_proj = normalize(vec2(u_viewProjection * vec4(b, 1.0) - u_viewProjection * vec4(a, 1.0)));
-        vec2 UP_proj = vec2(-AB_proj.y, AB_proj.x);
-
-
-
-
-        vec2 ndc;
-
-
-        if (a_quadPosition.x > 0.0)
-        {
-            ndc.x = dot(AB_proj, ndc_a) > dot(AB_proj, ndc_b)
-                ? ndc_a.x
-                : ndc_b.x;
-        }
-        else
-        {
-            ndc.x = dot(AB_proj, ndc_a) < dot(AB_proj, ndc_b)
-                ? ndc_a.x
-                : ndc_b.x;
-        }
-
-        if ( a_quadPosition.y > 0.0)
-        {
-            ndc.y = dot(UP_proj, ndc_a) > dot(UP_proj, ndc_b)
-                ? ndc_a.y
-                : ndc_b.y;
-        }
-        else
-        {
-            ndc.y = dot(UP_proj, ndc_a) < dot(UP_proj, ndc_b)
-                ? ndc_a.y
-                : ndc_b.y;
-        }
-
-
-        gl_Position = vec4(ndc, 0.0, 1.0);
-
-        v_uv = ndc * 0.5 + 0.5;
+    v_uv = ndc * 0.5 + 0.5;
 }
 
 )POLY_VTX_SHADER"
