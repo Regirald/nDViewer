@@ -1,3 +1,7 @@
+
+
+
+
 R"POLY_VTX_SHADER(
 #version 330 core
 
@@ -91,36 +95,72 @@ void main()
     //plane coordinate system
     vec3 UP_AB = normalize(cross(viewDir_a, ab));
     vec3 UP_BA = normalize(cross(viewDir_b, ba));
-    vec3 RIGHT_AB = normalize(ab);
-    vec3 RIGHT_BA = normalize(ba);
-    vec3 FORWARD_AB = normalize(cross(UP_AB, RIGHT_AB));
-    vec3 FORWARD_BA = normalize(cross(UP_BA, RIGHT_BA));
+
 
     vec3 RIGHT_A = normalize(cross(viewDir_a, UP_AB));
     vec3 RIGHT_B = normalize(cross(viewDir_b, UP_BA));  
 
-    vec3 Q_a = a + RIGHT_A * correctRadius_CA;
-    vec3 Q_b = b + RIGHT_B * correctRadius_CB;
 
-    vec3 CQ_a = normalize(Q_a - u_cameraPos);
-    vec3 CQ_b = normalize(Q_b - u_cameraPos); 
 
-    float IA = cross2D(toLocal2D(u_cameraPos - a, RIGHT_AB, FORWARD_AB), toLocal2D(CQ_a, RIGHT_AB, FORWARD_AB))
-             / cross2D(toLocal2D(RIGHT_AB, RIGHT_AB, FORWARD_AB), toLocal2D(CQ_a, RIGHT_AB, FORWARD_AB));
 
-    float IB = cross2D(toLocal2D(u_cameraPos - b, RIGHT_BA, FORWARD_BA), toLocal2D(CQ_b, RIGHT_BA, FORWARD_BA))
-             / cross2D(toLocal2D(RIGHT_BA, RIGHT_BA, FORWARD_BA), toLocal2D(CQ_b, RIGHT_BA, FORWARD_BA));
-
-    vec3 worldPosition_a = a + (RIGHT_AB * IA * a_quadPosition.x) + (UP_AB * r * a_quadPosition.y);
-    vec3 worldPosition_b = b + (RIGHT_BA * IB * a_quadPosition.x) + (UP_AB * r * a_quadPosition.y);
+    vec3 worldPosition_a = a + (RIGHT_A * correctRadius_CA * a_quadPosition.x) + (UP_AB * correctRadius_CA * a_quadPosition.y);
+    vec3 worldPosition_b = b + (-RIGHT_B * correctRadius_CB * a_quadPosition.x) + (UP_AB * correctRadius_CB * a_quadPosition.y);
    
-    //
-
-
+    if (da < db && cameraOnEdgeProj_H < r)
+    {
+        worldPosition_a = a + (RIGHT_A * correctRadius_CA * a_quadPosition.x) + (UP_AB * correctRadius_CA * a_quadPosition.y);
         gl_Position = u_viewProjection * vec4(worldPosition_a, 1.0);
+        v_uv = (gl_Position.xy / gl_Position.w) * 0.5 + 0.5;
+        return;
+    }
 
 
-    v_uv = (gl_Position.xy / gl_Position.w) * 0.5 + 0.5;
+
+        vec4 projPosition_a = u_viewProjection * vec4(worldPosition_a, 1.0);
+        vec4 projPosition_b = u_viewProjection * vec4(worldPosition_b, 1.0);
+
+        vec2 ndc_a = projPosition_a.xy / projPosition_a.w;
+        vec2 ndc_b = projPosition_b.xy / projPosition_b.w;
+
+        vec2 AB_proj = normalize(vec2(u_viewProjection * vec4(b, 1.0) - u_viewProjection * vec4(a, 1.0)));
+        vec2 UP_proj = vec2(-AB_proj.y, AB_proj.x);
+
+
+
+
+        vec2 ndc;
+
+
+        if (a_quadPosition.x > 0.0)
+        {
+            ndc.x = dot(AB_proj, ndc_a) > dot(AB_proj, ndc_b)
+                ? ndc_a.x
+                : ndc_b.x;
+        }
+        else
+        {
+            ndc.x = dot(AB_proj, ndc_a) < dot(AB_proj, ndc_b)
+                ? ndc_a.x
+                : ndc_b.x;
+        }
+
+        if ( a_quadPosition.y > 0.0)
+        {
+            ndc.y = dot(UP_proj, ndc_a) > dot(UP_proj, ndc_b)
+                ? ndc_a.y
+                : ndc_b.y;
+        }
+        else
+        {
+            ndc.y = dot(UP_proj, ndc_a) < dot(UP_proj, ndc_b)
+                ? ndc_a.y
+                : ndc_b.y;
+        }
+
+
+        gl_Position = vec4(ndc, 0.0, 1.0);
+
+        v_uv = ndc * 0.5 + 0.5;
 }
 
 )POLY_VTX_SHADER"

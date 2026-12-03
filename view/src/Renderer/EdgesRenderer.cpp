@@ -21,8 +21,8 @@ void EdgesRenderer<Dim>::initializeGLResources(bool fullShadedRendering)
 		vertices_b.push_back(m_poly->vertices[e[1]]);
 	}
 	//TODO: remove!
-	std::vector<Vec<3, float>> vertices_a_bis = {vertices_a[0]};
-	std::vector<Vec<3, float>> vertices_b_bis = { vertices_b[0] };
+	std::vector<Vec<3, float>> vertices_a_bis = {{1.0, 0.0, 0.0}};
+	std::vector<Vec<3, float>> vertices_b_bis = {{-1.0, 0.0, 0.0}};
 
 	constexpr float radius = 0.6f;
 	auto edgeSet = std::make_unique<PolytopeEdge>(vertices_a_bis, vertices_b_bis, radius);
