@@ -2,7 +2,7 @@
 
 
 #include "Renderer/Renderer.h"
-#include "Renderer/NodeRenderer.h"
+#include "Renderer/NodesRenderer.h"
 #include "Renderer/EdgesRenderer.h"
 #include "Renderer/FacesRenderer.h"
 #include "model/GeometryFromTopology.h"
@@ -50,7 +50,7 @@ public:
 
 
 	PolytopeGeometry<Dim>* m_polytope;
-	std::unique_ptr<NodeRenderer<Dim>> m_nodeRenderer;
+	std::unique_ptr<NodesRenderer<Dim>> m_nodesRenderer;
 	std::unique_ptr<EdgesRenderer<Dim>> m_edgesRenderer;
 	std::unique_ptr<FacesRenderer<Dim>> m_facesRenderer;
 

@@ -39,7 +39,7 @@
     <ClCompile Include="src\Renderer\PolytopeRenderer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Renderer\NodeRenderer.cpp">
+    <ClCompile Include="src\Renderer\NodesRenderer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\Renderer\FacesRenderer.cpp">
@@ -101,7 +101,7 @@
     <ClInclude Include="include\view\Renderer\PolytopeRenderer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\view\Renderer\NodeRenderer.h">
+    <ClInclude Include="include\view\Renderer\NodesRenderer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\view\Renderer\EdgesRenderer.h">

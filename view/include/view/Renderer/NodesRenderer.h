@@ -5,10 +5,10 @@
 #include <memory>
 
 template <size_t Dim>
-class NodeRenderer : public Renderer
+class NodesRenderer : public Renderer
 {
 public:
-	NodeRenderer(PolytopeGeometry<Dim>* poly) : m_poly(poly) {}
+	NodesRenderer(PolytopeGeometry<Dim>* poly) : m_poly(poly) {}
 	void initializeGLResources(bool fullShadedRendering = true);
 	void render(const ndv::RenderContext& context) override;
 

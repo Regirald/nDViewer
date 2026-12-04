@@ -1,10 +1,10 @@
-#include "NodeRenderer.h"
+#include "NodesRenderer.h"
 #include "model/PolytopeNode.h"
 #include <utility>
 #include <vector>
 
 template <size_t Dim>
-void NodeRenderer<Dim>::initializeGLResources(bool fullShadedRendering)
+void NodesRenderer<Dim>::initializeGLResources(bool fullShadedRendering)
 {
 	m_renderer.reset();
 	if (!m_poly || m_poly->vertices.empty())
@@ -26,12 +26,12 @@ void NodeRenderer<Dim>::initializeGLResources(bool fullShadedRendering)
 }
 
 template <size_t Dim>
-void NodeRenderer<Dim>::render(const ndv::RenderContext& context)
+void NodesRenderer<Dim>::render(const ndv::RenderContext& context)
 {
 	if (m_renderer)
 		m_renderer->render(context);
 }
 
-template class NodeRenderer<2>;
-template class NodeRenderer<3>;
-template class NodeRenderer<4>;
+template class NodesRenderer<2>;
+template class NodesRenderer<3>;
+template class NodesRenderer<4>;

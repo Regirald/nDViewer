@@ -86,11 +86,11 @@ void PolytopeRenderer<Dim>::initializeGLResources(bool fullShadedRendering)
 	if (!m_polytope)
 		return;
 
-	m_nodeRenderer = std::make_unique<NodeRenderer<Dim>>(m_polytope);
+	m_nodesRenderer = std::make_unique<NodesRenderer<Dim>>(m_polytope);
 	m_edgesRenderer = std::make_unique<EdgesRenderer<Dim>>(m_polytope);
 	m_facesRenderer = std::make_unique<FacesRenderer<Dim>>(m_polytope);
 
-	m_nodeRenderer->initializeGLResources(fullShadedRendering);
+	m_nodesRenderer->initializeGLResources(fullShadedRendering);
 	m_edgesRenderer->initializeGLResources(fullShadedRendering);
 	if (fullShadedRendering)
 	{
@@ -109,7 +109,7 @@ void PolytopeRenderer<Dim>::render(const ndv::RenderContext& context)
 	if (!m_initialized)
 		return;
 
-	m_nodeRenderer->render(context);
+	m_nodesRenderer->render(context);
 	m_edgesRenderer->render(context);
 	if (context.fullShadedRendering)
 	{
