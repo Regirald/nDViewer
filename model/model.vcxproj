@@ -141,9 +141,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\CoxeterPresentation.cpp" />
+    <ClCompile Include="src\PolytopeNode.cpp" />
     <ClCompile Include="src\ToddCoxeter.cpp" />
     <ClCompile Include="src\PolytopeEdge.cpp" />
-    <ClCompile Include="src\VerticeSet.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="blabla.glsl" />
@@ -161,7 +161,6 @@
     <ClInclude Include="include\model\PolytopeNode.h" />
     <ClInclude Include="include\model\PolytopeShaderBuilder.h" />
     <ClInclude Include="include\model\ShaderBuilder.h" />
-    <ClInclude Include="include\model\VerticeSet.h" />
     <None Include="include\model\PolytopeFragmentShader.glsl" />
     <ClInclude Include="include\model\ToddCoxeter.h" />
     <ClInclude Include="include\model\ImplicitFunction.h" />

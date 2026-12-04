@@ -24,7 +24,7 @@
     <ClCompile Include="src\PolytopeEdge.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\VerticeSet.cpp">
+    <ClCompile Include="src\PolytopeNode.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -68,9 +68,6 @@
     <None Include="include\model\PolytopeFragmentShader.glsl">
       <Filter>Resource Files</Filter>
     </None>
-    <ClInclude Include="include\model\VerticeSet.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="blabla.glsl">
       <Filter>Resource Files</Filter>
     </ClInclude>

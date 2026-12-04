@@ -1,18 +1,26 @@
-#include "VerticeSet.h"
+#include "PolytopeNode.h"
 #include "Sphere.h"
+#include "PolytopeShaderBuilder.h"
 
-VerticeSet::VerticeSet(std::vector<Point> vertices, float radius)
+#include <QOpenGLContext>
+#include <QOpenGLExtraFunctions>
+#include <QOpenGLShaderProgram>
+#include <QVector3D>
+
+
+
+PolytopeNode::PolytopeNode(std::vector<Point> vertices, float radius)
 	: ImplicitFunctionSet<3>(std::make_unique<Sphere>()),
 	vertices(vertices),
 	radius(radius)
 {
 	m_primitiveCount = static_cast<int>(this->vertices.size());
-	initializeVerticeSetBuffer();
+	initializePolytopeNodeBuffer();
 }
 
-VerticeSet::~VerticeSet()
+PolytopeNode::~PolytopeNode()
 {
-	if (m_verticeSetBuffer == 0)
+	if (m_PolytopeNodeBuffer == 0)
 		return;
 
 	QOpenGLContext* context = QOpenGLContext::currentContext();
@@ -20,11 +28,11 @@ VerticeSet::~VerticeSet()
 	{
 		QOpenGLExtraFunctions* gl = context->extraFunctions();
 		gl->initializeOpenGLFunctions();
-		gl->glDeleteBuffers(1, &m_verticeSetBuffer);
+		gl->glDeleteBuffers(1, &m_PolytopeNodeBuffer);
 	}
 }
 
-void VerticeSet::initializeVerticeSetBuffer() const
+void PolytopeNode::initializePolytopeNodeBuffer() const
 {
 	QOpenGLContext* context = QOpenGLContext::currentContext();
 	if (!context)
@@ -33,7 +41,7 @@ void VerticeSet::initializeVerticeSetBuffer() const
 	QOpenGLExtraFunctions* gl = context->extraFunctions();
 	gl->initializeOpenGLFunctions();
 
-	if (m_verticeSetBuffer == 0)
+	if (m_PolytopeNodeBuffer == 0)
 	{
 		std::vector<float> vertexData;
 		vertexData.reserve(vertices.size() * 4);
@@ -46,8 +54,8 @@ void VerticeSet::initializeVerticeSetBuffer() const
 			vertexData.push_back(0.0f);
 		}
 
-		gl->glGenBuffers(1, &m_verticeSetBuffer);
-		gl->glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_verticeSetBuffer);
+		gl->glGenBuffers(1, &m_PolytopeNodeBuffer);
+		gl->glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_PolytopeNodeBuffer);
 		gl->glBufferData(
 			GL_SHADER_STORAGE_BUFFER,
 			static_cast<GLsizeiptr>(vertexData.size() * sizeof(float)),
@@ -55,12 +63,12 @@ void VerticeSet::initializeVerticeSetBuffer() const
 			GL_STATIC_DRAW);
 	}
 
-	gl->glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_verticeSetBuffer);
+	gl->glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_PolytopeNodeBuffer);
 	gl->glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
 }
 
 
-float VerticeSet::evaluateSDF(const Point& p) const
+float PolytopeNode::evaluateSDF(const Point& p) const
 {
 	float distance = std::numeric_limits<float>::max();
 	for (const Point& vertex : vertices)
@@ -74,10 +82,9 @@ float VerticeSet::evaluateSDF(const Point& p) const
 }
 
 
-void VerticeSet::setGLUniforms(QOpenGLShaderProgram& program, int indexCurrentPrimitive) const
+void PolytopeNode::setGLUniforms(QOpenGLShaderProgram& program, int indexCurrentPrimitive) const
 {
 	program.setUniformValue("u_currentSphereIndex", indexCurrentPrimitive);
-	program.setUniformValue("u_isEdge", false);
 
 	dynamic_cast<Sphere*>(m_refPrimitive.get())->setRadius(radius);
 
@@ -85,12 +92,12 @@ void VerticeSet::setGLUniforms(QOpenGLShaderProgram& program, int indexCurrentPr
 
 }
 
-const std::string VerticeSet::getVertexShader() const
+const std::string PolytopeNode::getVertexShader() const
 {
 	return PolytopeShaderBuilder::buildVertexShader(PolytopeShaderBuilder::PolytopeShaderStyle::Node);
 }
 
-const std::string VerticeSet::getFragmentShader() const
+const std::string PolytopeNode::getFragmentShader() const
 {
 	return PolytopeShaderBuilder::buildFragmentShader();
 }
