@@ -21,12 +21,14 @@ public:
 	void setGLUniforms(QOpenGLShaderProgram& program, int indexCurrentPrimitive) const override;
 	const std::string getFragmentShader() const override;
 	const std::string getVertexShader() const override;
+	const void fillVAO_VBOData(std::vector<GLuint>& m_billboardVAOs, std::vector<GLuint>& m_billboardVBOs) const override;
+
 
 	void initializePolytopeNodeBuffer() const;
 
 	std::vector<Point> vertices;
 	float radius;
-	mutable GLuint m_PolytopeNodeBuffer = 0;
+	mutable GLuint m_PolytopeNodesBuffer = 0;
 
 };
 

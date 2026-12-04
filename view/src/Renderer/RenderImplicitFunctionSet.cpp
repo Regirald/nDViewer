@@ -34,27 +34,7 @@ void RenderImplicitFunctionSet<Dim>::initializeGLResources()
     // -------------------------
     // Per-primitive quad
     // -------------------------
-    if (!m_fullscreenVAO)
-    {
-        const float quad[] = {
-            -1.f, -1.f,
-             1.f, -1.f,
-            -1.f,  1.f,
-             1.f,  1.f
-        };
-
-        gl->glGenVertexArrays(1, &m_fullscreenVAO);
-        gl->glGenBuffers(1, &m_fullscreenVBO);
-
-        gl->glBindVertexArray(m_fullscreenVAO);
-        gl->glBindBuffer(GL_ARRAY_BUFFER, m_fullscreenVBO);
-        gl->glBufferData(GL_ARRAY_BUFFER, sizeof(quad), quad, GL_STATIC_DRAW);
-
-        gl->glEnableVertexAttribArray(0);
-        gl->glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void*)0);
-
-        gl->glBindVertexArray(0);
-    }
+    m_implicitFunctionSet->fillVAO_VBOData(m_billboardVAOs, m_billboardVBOs);
 
     m_initialized = true;
 }
@@ -89,17 +69,18 @@ void RenderImplicitFunctionSet<Dim>::render(const ndv::RenderContext& context)
     glDepthMask(GL_TRUE);
     glDisable(GL_CULL_FACE);
 
-
     for (int i = 0; i < m_implicitFunctionSet->m_primitiveCount; ++i)
     {
-		m_implicitFunctionSet->setGLUniforms(m_program, i);
+        m_implicitFunctionSet->setGLUniforms(m_program, i);
 
-        gl->glBindVertexArray(m_fullscreenVAO);
-
+        for (auto m_billboardVAO : m_billboardVAOs)
+        {
+            gl->glBindVertexArray(m_billboardVAO);
+        }
         gl->glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
     }
+    
     gl->glBindVertexArray(0);
-
     m_program.release();
 }
 
@@ -110,11 +91,17 @@ RenderImplicitFunctionSet<Dim>::~RenderImplicitFunctionSet()
     // OpenGL resources must be deleted with a compatible context current.
     if (QOpenGLContext::currentContext() && gl)
     {
-        if (m_fullscreenVBO)
-            gl->glDeleteBuffers(1, &m_fullscreenVBO);
+		for (auto m_billboardVBO : m_billboardVBOs)
+		{
+			if (m_billboardVBO)
+				gl->glDeleteBuffers(1, &m_billboardVBO);
+		}
 
-        if (m_fullscreenVAO)
-            gl->glDeleteVertexArrays(1, &m_fullscreenVAO);
+        for (auto m_billboardVAO : m_billboardVAOs)
+        {
+            if (m_billboardVAO)
+                gl->glDeleteVertexArrays(1, &m_billboardVAO);
+        }
     }
 }
 

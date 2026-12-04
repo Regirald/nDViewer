@@ -22,6 +22,7 @@ public:
 	void setGLUniforms(QOpenGLShaderProgram& program, int indexCurrentPrimitive) const override;
 	const std::string getFragmentShader() const override;
 	const std::string getVertexShader() const override;
+	const void fillVAO_VBOData(std::vector<GLuint>& m_billboardVAOs, std::vector<GLuint>& m_billboardVBOs) const override;
 
 	void initializePolytopeEdgeBuffer() const;
 

@@ -23,7 +23,8 @@ public:
 	bool m_initialized = false;
 	bool m_isTransparent = false;
 
-	GLuint m_fullscreenVAO = 0;
-	GLuint m_fullscreenVBO = 0;
+	std::vector<GLuint> m_billboardVAOs;
+	std::vector<GLuint> m_billboardVBOs;
+
 
 };
