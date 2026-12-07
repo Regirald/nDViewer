@@ -23,7 +23,7 @@ uniform bool u_isEdge;
 // Vertex-set data
 layout(std430, binding = 0) buffer VerticeSetData
 {
-    vec4 u_vertices[];
+    vec4 u_nodeVertices[];
 };
 
 // Edge endpoint data: two consecutive vec4 values per edge
@@ -42,7 +42,7 @@ vec3 getSphereCenter()
 
     vec4 vertex = u_isEdge
         ? u_edgeVertices[nodeIndex * 2]
-        : u_vertices[nodeIndex];
+        : u_nodeVertices[nodeIndex];
 
     return vertex.xyz;
 }
