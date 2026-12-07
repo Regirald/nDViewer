@@ -29,6 +29,7 @@ public:
 
     std::unique_ptr<ImplicitFunction<Dim>> m_refPrimitive;
 	int m_primitiveCount = 0;
+	int m_quadPerPrimitive = 1;
 };
 
 

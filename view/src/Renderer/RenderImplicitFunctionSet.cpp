@@ -77,7 +77,7 @@ void RenderImplicitFunctionSet<Dim>::render(const ndv::RenderContext& context)
         {
             gl->glBindVertexArray(m_billboardVAO);
         }
-        gl->glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+        gl->glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, m_implicitFunctionSet->m_primitiveCount * m_implicitFunctionSet->m_quadPerPrimitive);
     }
     
     gl->glBindVertexArray(0);

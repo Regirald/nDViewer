@@ -15,6 +15,7 @@ PolytopeEdge::PolytopeEdge(std::vector<Point> vertices_a, std::vector<Point> ver
 	m_radius(radius)
 {
 	m_primitiveCount = static_cast<int>(std::min(m_vertices_a.size(), m_vertices_b.size()));
+	m_quadPerPrimitive = 3;
 	initializePolytopeEdgeBuffer();
 }
 
@@ -125,8 +126,8 @@ const void PolytopeEdge::fillVAO_VBOData(std::vector<GLuint>& m_billboardVAOs, s
 	m_billboardVAOs.clear();
 	m_billboardVBOs.clear();
 
-	m_billboardVAOs = { 0, 1, 2 };
-	m_billboardVBOs = { 0, 1, 2 };
+	m_billboardVAOs = { 0 };
+	m_billboardVBOs = { 0 };
 
 
 	for (int i = 0; i < m_billboardVAOs.size(); ++i)
