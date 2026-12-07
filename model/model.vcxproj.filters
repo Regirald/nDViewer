@@ -27,6 +27,9 @@
     <ClCompile Include="src\PolytopeNode.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\PolytopeFace.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\model\ImplicitFunction.h">
@@ -91,6 +94,9 @@
     </ClInclude>
     <ClInclude Include="include\model\PolytopeEdgeVertexShader.glsl">
       <Filter>Resource Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\model\Face.h">
+      <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

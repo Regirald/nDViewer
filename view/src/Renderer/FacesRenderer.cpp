@@ -5,38 +5,34 @@
 template <size_t Dim>
 void FacesRenderer<Dim>::initializeGLResources()
 {
-	if (!m_poly)
+	m_renderer.reset();
+
+	if (!m_poly || m_poly->vertices.empty())
 		return;
 
-	m_renderers.clear();
+	std::vector<std::vector<Vec<3, float>>> facesVertices;
 
 	for (const auto& face : m_poly->faces)
 	{
-		std::vector<PolytopeFace::Point> verts;
-		verts.reserve(face.size());
+		std::vector<Vec<3, float>> vertices;
+
+		vertices.reserve(face.size());
 		for (int idx : face)
-			verts.push_back(m_poly->vertices[idx]);
+			vertices.push_back(m_poly->vertices[idx]);
 
-		auto plane = std::make_unique<PolytopeFace>(verts);
-		auto renderer = std::make_unique<RenderImplicitFunction<3>>(std::move(plane));
-		renderer->initializeGLResources();
-		renderer->m_isTransparent = true;  // Mark face renderers as transparent
-
-		m_renderers.push_back(std::move(renderer));
+		facesVertices.push_back(std::move(vertices));
 	}
+	auto plane = std::make_unique<PolytopeFace>(facesVertices);
+	m_renderer = std::make_unique<RenderImplicitFunctionSet<3>>(std::move(plane));
+	m_renderer->m_isTransparent = true;  // Mark face renderers as transparent
+	m_renderer->initializeGLResources();
 }
 
 template <size_t Dim>
 void FacesRenderer<Dim>::render(const ndv::RenderContext& context)
 {
-	if (m_renderers.empty())
-		return;
-
-	for (auto& r : m_renderers)
-	{
-		if (r)
-			r->render(context);
-	}
+	if (m_renderer)
+		m_renderer->render(context);
 }
 
 template class FacesRenderer<2>;

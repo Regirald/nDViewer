@@ -1,7 +1,7 @@
 #pragma once
 #include "Renderer/Renderer.h"
 #include "model/PolytopeFace.h"
-#include "Renderer/RenderImplicitFunction.h"
+#include "Renderer/RenderImplicitFunctionSet.h"
 #include "model/GeometryFromTopology.h"
 #include <memory>
 #include <vector>
@@ -16,6 +16,5 @@ public:
 
 private:
 	PolytopeGeometry<Dim>* m_poly = nullptr;
-	// Each renderer owns a single PolytopeFace instance.
-	std::vector<std::unique_ptr<RenderImplicitFunction<3>>> m_renderers;
+	std::unique_ptr<RenderImplicitFunctionSet<3>> m_renderer;
 };
