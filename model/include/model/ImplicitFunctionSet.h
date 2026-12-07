@@ -22,7 +22,7 @@ public:
 
     virtual const std::string getFragmentShader() const;
     virtual const std::string getVertexShader() const;
-    virtual void setGLUniforms(QOpenGLShaderProgram& program, int indexCurrentPrimitive) const;
+    virtual void setGLUniforms(QOpenGLShaderProgram& program) const;
 
 
 
@@ -34,7 +34,7 @@ public:
 
 
 template<size_t Dim>
-inline void ImplicitFunctionSet<Dim>::setGLUniforms(QOpenGLShaderProgram& program, int indexCurrentPrimitive) const
+inline void ImplicitFunctionSet<Dim>::setGLUniforms(QOpenGLShaderProgram& program) const
 {
 	m_refPrimitive->setGLUniforms(program);
 }

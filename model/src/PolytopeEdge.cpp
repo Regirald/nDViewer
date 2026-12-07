@@ -93,9 +93,9 @@ float PolytopeEdge::evaluateSDF(const Point& p) const
 	return distance;
 }
 
-void PolytopeEdge::setGLUniforms(QOpenGLShaderProgram& program, int indexCurrentPrimitive) const
+void PolytopeEdge::setGLUniforms(QOpenGLShaderProgram& program) const
 {
-	program.setUniformValue("u_currentSphereIndex", indexCurrentPrimitive);
+	program.setUniformValue("u_quadPerPrimitive", m_quadPerPrimitive);
 	program.setUniformValue("u_isEdge", true);
 
 	dynamic_cast<Cylinder*>(m_refPrimitive.get())->setRadius(m_radius);

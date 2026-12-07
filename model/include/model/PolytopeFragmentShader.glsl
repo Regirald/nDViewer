@@ -4,6 +4,7 @@ R"POLY_FRAG_SHADER(
 #extension GL_ARB_shader_storage_buffer_object : require
 
 noperspective in vec2 v_uv;
+flat in int v_instanceID;
 
 // Camera
 uniform vec3 u_cameraPos;
@@ -15,7 +16,7 @@ uniform mat4 u_projection;
 uniform mat4 u_invProjection;
 
 // Sphere selection
-uniform int u_currentSphereIndex;
+uniform int u_quadPerPrimitive;
 uniform float u_radius;
 uniform bool u_isEdge;
 
@@ -37,18 +38,21 @@ layout(std430, binding = 1) buffer PolytopeEdgeData
 
 vec3 getSphereCenter()
 {
+    int nodeIndex = v_instanceID / u_quadPerPrimitive;
+
     vec4 vertex = u_isEdge
-        ? u_edgeVertices[u_currentSphereIndex * 2]
-        : u_vertices[u_currentSphereIndex];
+        ? u_edgeVertices[nodeIndex * 2]
+        : u_vertices[nodeIndex];
 
     return vertex.xyz;
 }
 
 void getEdgeEndpoints(out vec3 a, out vec3 b)
 {
-    int edgeOffset = u_currentSphereIndex * 2;
-    a = u_edgeVertices[edgeOffset].xyz;
-    b = u_edgeVertices[edgeOffset + 1].xyz;
+    int nodeIndex = v_instanceID / u_quadPerPrimitive;
+
+    a = u_edgeVertices[nodeIndex * 2].xyz;
+    b = u_edgeVertices[nodeIndex * 2 + 1].xyz;
 }
 
 
@@ -275,16 +279,14 @@ void main()
         getEdgeEndpoints(a, b);
         if (!intersectCapsule(rayOrigin, rayDir, a, b, u_radius, t, normal))
         {
-            gl_FragColor = vec4(1.0);
-            return;
+            discard;
         }
     }
     else
     {
         if (!intersectSphere(rayOrigin, rayDir, center, u_radius, t))
         {
-            gl_FragColor = vec4(1.0);
-            return;
+            discard;
         }
         normal = normalize(rayOrigin + t * rayDir - center);
     }

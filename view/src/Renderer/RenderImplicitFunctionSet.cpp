@@ -90,14 +90,12 @@ void RenderImplicitFunctionSet<Dim>::render(const ndv::RenderContext& context)
     glDisable(GL_CULL_FACE);
 
 
-    for (int i = 0; i < m_implicitFunctionSet->m_primitiveCount; ++i)
-    {
-		m_implicitFunctionSet->setGLUniforms(m_program, i);
+	m_implicitFunctionSet->setGLUniforms(m_program);
 
-        gl->glBindVertexArray(m_fullscreenVAO);
+    gl->glBindVertexArray(m_fullscreenVAO);
 
-        gl->glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, m_implicitFunctionSet->m_primitiveCount * m_implicitFunctionSet->m_quadPerPrimitive);
-    }
+    gl->glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, m_implicitFunctionSet->m_primitiveCount * m_implicitFunctionSet->m_quadPerPrimitive);
+
     gl->glBindVertexArray(0);
 
     m_program.release();

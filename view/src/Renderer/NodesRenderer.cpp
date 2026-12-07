@@ -17,10 +17,8 @@ void NodesRenderer<Dim>::initializeGLResources(bool fullShadedRendering)
 		vertices.push_back(vertex);
 	}
 
-	std::vector<Vec<3, float>> vertices_bis = { vertices[0] };
-
 	constexpr float m_radius = 0.25f;
-	auto polytopeNode = std::make_unique<PolytopeNode>(vertices_bis, m_radius);
+	auto polytopeNode = std::make_unique<PolytopeNode>(vertices, m_radius);
 	m_renderer = std::make_unique<RenderImplicitFunctionSet<3>>(std::move(polytopeNode));
 	m_renderer->initializeGLResources();
 }

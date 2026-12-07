@@ -15,6 +15,7 @@ PolytopeNode::PolytopeNode(std::vector<Point> vertices, float radius)
 	radius(radius)
 {
 	m_primitiveCount = static_cast<int>(this->vertices.size());
+	m_quadPerPrimitive = 1;
 	initializePolytopeNodeBuffer();
 }
 
@@ -82,9 +83,10 @@ float PolytopeNode::evaluateSDF(const Point& p) const
 }
 
 
-void PolytopeNode::setGLUniforms(QOpenGLShaderProgram& program, int indexCurrentPrimitive) const
+void PolytopeNode::setGLUniforms(QOpenGLShaderProgram& program) const
 {
-	program.setUniformValue("u_currentSphereIndex", indexCurrentPrimitive);
+	program.setUniformValue("u_quadPerPrimitive", m_quadPerPrimitive);
+	program.setUniformValue("u_isEdge", false);
 
 	dynamic_cast<Sphere*>(m_refPrimitive.get())->setRadius(radius);
 

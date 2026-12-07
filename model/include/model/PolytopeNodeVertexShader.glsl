@@ -5,6 +5,8 @@ R"POLY_VTX_SHADER(
 
 layout(location = 0) in vec2 a_quadPosition;
 noperspective out vec2 v_uv;
+flat out int v_instanceID;
+
 
 // Camera
 uniform mat4 u_viewProjection;
@@ -13,7 +15,7 @@ uniform vec3 u_cameraPos;
 
 
 // Sphere selection
-uniform int u_currentSphereIndex;
+uniform int u_quadPerPrimitive;
 uniform float u_radius;
 uniform bool u_isEdge;
 
@@ -25,7 +27,11 @@ layout(std430, binding = 0) buffer VerticeSetData
 
 void main()
 {
-     vec3 centerWorld = u_vertices[u_currentSphereIndex].xyz;
+    v_instanceID = gl_InstanceID;
+
+    int nodeIndex = gl_InstanceID / u_quadPerPrimitive;
+
+     vec3 centerWorld = u_vertices[nodeIndex].xyz;
 
 
     // Direction from camera to sphere center

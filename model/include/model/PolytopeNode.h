@@ -18,7 +18,7 @@ public:
 
 	float evaluateSDF(const Point& p) const override;
 
-	void setGLUniforms(QOpenGLShaderProgram& program, int indexCurrentPrimitive) const override;
+	void setGLUniforms(QOpenGLShaderProgram& program) const override;
 	const std::string getFragmentShader() const override;
 	const std::string getVertexShader() const override;
 

@@ -10,6 +10,7 @@ R"POLY_VTX_SHADER(
 layout(location = 0) in vec2 a_quadPosition;
 
 noperspective out vec2 v_uv;
+flat out int v_instanceID;
 
 // Camera
 uniform mat4 u_viewProjection;
@@ -17,7 +18,7 @@ uniform mat4 u_invView;
 uniform vec3 u_cameraPos;
 
 // Capsule
-uniform int u_currentSphereIndex;
+uniform int u_quadPerPrimitive;
 uniform float u_radius;
 uniform bool u_isEdge;
 
@@ -30,14 +31,15 @@ layout(std430, binding = 1) buffer PolytopeEdgeData
 
 void main()
 {
+    v_instanceID = gl_InstanceID;
 
-    int edgeIndex = gl_InstanceID / 3;
-    int quadType = gl_InstanceID % 3;
+    int edgeIndex = gl_InstanceID / u_quadPerPrimitive;
+    int quadType = gl_InstanceID % u_quadPerPrimitive;
 
     float r = u_radius;
 
-    vec3 a = u_edgeVertices[edgeIndex].xyz;
-    vec3 b = u_edgeVertices[edgeIndex + 1].xyz;
+    vec3 a = u_edgeVertices[edgeIndex * 2].xyz;
+    vec3 b = u_edgeVertices[edgeIndex * 2 + 1].xyz;
     vec3 ab = b - a;
     vec3 ba = a - b;
 
