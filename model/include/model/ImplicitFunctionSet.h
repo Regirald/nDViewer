@@ -22,7 +22,6 @@ public:
 
     virtual const std::string getFragmentShader() const;
     virtual const std::string getVertexShader() const;
-    virtual const void fillVAO_VBOData(std::vector<GLuint>& m_billboardVAOs, std::vector<GLuint>& m_billboardVBOs) const;
     virtual void setGLUniforms(QOpenGLShaderProgram& program, int indexCurrentPrimitive) const;
 
 
@@ -44,18 +43,6 @@ template <size_t Dim>
 inline const std::string ImplicitFunctionSet<Dim>::getVertexShader() const
 {
     return m_refPrimitive->getVertexShader();
-}
-
-template<size_t Dim>
-inline const void ImplicitFunctionSet<Dim>::fillVAO_VBOData(std::vector<GLuint>& m_billboardVAOs, std::vector<GLuint>& m_billboardVBOs) const
-{
-    m_billboardVAOs.clear();
-    m_billboardVBOs.clear();
-
-	m_billboardVAOs.push_back(0);
-	m_billboardVBOs.push_back(0);
-    
-    return void();
 }
 
 
