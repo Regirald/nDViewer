@@ -22,7 +22,7 @@ uniform bool u_isEdge;
 // Vertex-set data
 layout(std430, binding = 0) buffer VerticeSetData
 {
-    vec4 u_vertices[];
+    vec4 u_nodeVertices[];
 };
 
 void main()
@@ -31,7 +31,7 @@ void main()
 
     int nodeIndex = gl_InstanceID / u_quadPerPrimitive;
 
-     vec3 centerWorld = u_vertices[nodeIndex].xyz;
+     vec3 centerWorld = u_nodeVertices[nodeIndex].xyz;
 
 
     // Direction from camera to sphere center

@@ -27,6 +27,7 @@ public:
 
 	void initializePolytopeFaceBuffer() const;
 
+	int m_vertexPerFaceCount = 0;
 	std::vector<std::vector<Point>> m_faceVertices;
 	mutable GLuint m_polytopeFaceBuffer = 0;
 };

@@ -32,9 +32,9 @@ public:
 				;
 			break;
 		case PolytopeShaderBuilder::PolytopeShaderStyle::Face:
-//			shader =
-//#include "PolytopeFaceVertexShader.glsl"
-//				;
+			shader =
+#include "PolytopeFaceVertexShader.glsl"
+				;
 			break;
 		default:
 			break;

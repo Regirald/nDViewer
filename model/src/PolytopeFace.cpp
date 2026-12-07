@@ -10,7 +10,8 @@ PolytopeFace::PolytopeFace(std::vector<std::vector<Point>> faceVertices)
 	m_faceVertices(faceVertices)
 {
 	m_primitiveCount = static_cast<int>(m_faceVertices.size());
-	m_quadPerPrimitive = 1;
+	m_vertexPerFaceCount = m_faceVertices.empty() ? 0 : static_cast<int>(m_faceVertices.front().size());
+	m_quadPerPrimitive = std::max(1, m_vertexPerFaceCount - 2);
 	initializePolytopeFaceBuffer();
 }
 
@@ -45,13 +46,12 @@ void PolytopeFace::initializePolytopeFaceBuffer() const
 
 	if (m_polytopeFaceBuffer == 0)
 	{
-		int nbVertexPerFace = m_faceVertices.empty() ? 0 : m_faceVertices.front().size();
 		std::vector<std::vector<std::vector<float>>> faceData;
-		faceData.reserve(m_primitiveCount * nbVertexPerFace * 4);
+		faceData.reserve(m_primitiveCount * m_vertexPerFaceCount * 4);
 
 		for (int i = 0; i < m_primitiveCount; ++i)
 		{
-			for (int j = 0; j < nbVertexPerFace; ++j)
+			for (int j = 0; j < m_vertexPerFaceCount; ++j)
 			{
 				const Point& faceVertices = m_faceVertices[static_cast<size_t>(i)][static_cast<size_t>(j)];
 				faceData.push_back({ { faceVertices[0], faceVertices[1], faceVertices[2], 0.0f } });
@@ -75,7 +75,7 @@ void PolytopeFace::initializePolytopeFaceBuffer() const
 void PolytopeFace::setGLUniforms(QOpenGLShaderProgram& program) const
 {
 	program.setUniformValue("u_quadPerPrimitive", m_quadPerPrimitive);
-	program.setUniformValue("u_isFace", true);
+	program.setUniformValue("u_vertexPerPrimitive", m_vertexPerFaceCount);
 
 	m_refPrimitive->setGLUniforms(program);
 }
