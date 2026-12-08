@@ -81,14 +81,14 @@ void main()
     float semiSegmentLength = length(pointFar - pointNear) * 0.5;
     
     vec3 pointClosest = pointNear + normalize(pointFar - pointNear) * dot(normalize(pointFar - pointNear), u_cameraPos - pointNear);
-    if (dot(pointFar - pointNear, pointClosest - pointNear) < 0)
-    {
-        pointClosest = pointNear;
-    }
-    else if (length(pointClosest - pointNear) > length(pointFar - pointNear))
-    {
-        pointClosest = pointFar;
-    }
+//    if (dot(pointFar - pointNear, pointClosest - pointNear) < 0)
+//    {
+//        pointClosest = pointNear;
+//    }
+//    else if (length(pointClosest - pointNear) > length(pointFar - pointNear))
+//    {
+//        pointClosest = pointFar;
+//    }
 
 
     float dc = length(pointClosest - u_cameraPos);
@@ -114,9 +114,10 @@ void main()
 
 
 
+
     if (cameraOnEdgeProj_H < r)  // inside cylinder but outside segment
     {
-        vec3 worldPosition_near = pointNear + (RIGHT_NEAR * correctRadius_Closest * a_quadPosition.x) + (UP_NF * correctRadius_Closest * a_quadPosition.y);
+        vec3 worldPosition_near = pointNear + (RIGHT_NEAR  * a_quadPosition.x + UP_NF * a_quadPosition.y) * correctRadius_Near;
         gl_Position = u_viewProjection * vec4(worldPosition_near, 1.0);
         v_uv = (gl_Position.xy / gl_Position.w) * 0.5 + 0.5;
         return;
