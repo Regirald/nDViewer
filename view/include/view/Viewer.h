@@ -56,6 +56,7 @@ protected:
     void paintGL() override;
 
     void keyPressEvent(QKeyEvent* event) override;
+    void keyReleaseEvent(QKeyEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;
@@ -77,6 +78,7 @@ private:
     float m_pitch   = 0.0f;
     float m_zoom    = 1.0f;
     float m_baseDistance = 3.0f;
+    bool m_showDebugOverlay = false;
 
 
     RenderingManager renderingManager;

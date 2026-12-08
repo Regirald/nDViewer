@@ -19,6 +19,7 @@ namespace ndv
         int viewportHeight = 1;
 
         float time = 0.0f;
+        bool showDebugOverlay = false;
         // When true, full shaded faces are rendered. When false, only vertices/edges are drawn for
         // a cheaper rendering mode.
         bool fullShadedRendering = true;

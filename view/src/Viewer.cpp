@@ -64,6 +64,7 @@ void Viewer::paintGL()
 
     renderingManager.setCamera(m_camera.viewMatrix(), m_camera.projectionMatrix(), m_camera.position, m_camera.target);
     renderingManager.setTime(static_cast<float>(timer.elapsed()) / 1000.0f);
+    renderingManager.context().showDebugOverlay = m_showDebugOverlay;
 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     renderingManager.renderScene();
@@ -72,6 +73,14 @@ void Viewer::paintGL()
 
 void Viewer::keyPressEvent(QKeyEvent* event)
 {
+    if (event->key() == Qt::Key_F11)
+    {
+        m_showDebugOverlay = true;
+        update();
+        event->accept();
+        return;
+    }
+
     if (event->modifiers() & Qt::ControlModifier)
     {
         if (event->key() == Qt::Key_C) 
@@ -88,6 +97,19 @@ void Viewer::keyPressEvent(QKeyEvent* event)
     }
 
     QOpenGLWidget::keyPressEvent(event);
+}
+
+void Viewer::keyReleaseEvent(QKeyEvent* event)
+{
+    if (event->key() == Qt::Key_F11)
+    {
+        m_showDebugOverlay = false;
+        update();
+        event->accept();
+        return;
+    }
+
+    QOpenGLWidget::keyReleaseEvent(event);
 }
 
 void Viewer::mousePressEvent(QMouseEvent* event)
