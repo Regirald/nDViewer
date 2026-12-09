@@ -178,6 +178,7 @@
     <ClCompile Include="src\Renderer\PolytopeRenderer.cpp" />
     <ClCompile Include="src\Renderer\RenderTargetSphere.cpp" />
     <ClCompile Include="src\Renderer\NodesRenderer.cpp" />
+    <ClCompile Include="src\Renderer\RenderTrigSet.cpp" />
     <ClCompile Include="src\Viewer.cpp" />
     <ClCompile Include="src\ParamsWidget.cpp" />
   </ItemGroup>
@@ -200,6 +201,7 @@
     <ClInclude Include="include\view\Renderer\PolytopeRenderer.h" />
     <ClInclude Include="include\view\Renderer\RenderTargetSphere.h" />
     <ClInclude Include="include\view\Renderer\NodesRenderer.h" />
+    <ClInclude Include="include\view\Renderer\RenderTrigSet.h" />
     <ClInclude Include="include\view\Renderer\VolumeRenderer.h" />
     <QtMoc Include="include\view\Viewer.h" />
     <QtMoc Include="include\view\ParamsWidget.h" />

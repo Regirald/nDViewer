@@ -141,7 +141,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\CoxeterPresentation.cpp" />
-    <ClCompile Include="src\PolytopeFace.cpp" />
+    <ClCompile Include="src\PolytopeFaces.cpp" />
     <ClCompile Include="src\PolytopeNode.cpp" />
     <ClCompile Include="src\ToddCoxeter.cpp" />
     <ClCompile Include="src\PolytopeEdge.cpp" />
@@ -150,7 +150,6 @@
     <ClInclude Include="blabla.glsl" />
     <ClInclude Include="include\model\AccelerationStructureBVH.h" />
     <ClInclude Include="include\model\cylinder.h" />
-    <ClInclude Include="include\model\Face.h" />
     <ClInclude Include="include\model\GeneralFragmentShader.glsl" />
     <ClInclude Include="include\model\GeneralVertexShader.glsl" />
     <ClInclude Include="include\model\PolytopeEdgeVertexShader.glsl" />
@@ -160,7 +159,7 @@
     <ClInclude Include="include\model\PolytopeEdge.h" />
     <ClInclude Include="include\model\GeometryFromTopology.h" />
     <ClInclude Include="include\model\CoxeterPresentation.h" />
-    <ClInclude Include="include\model\PolytopeFace.h" />
+    <ClInclude Include="include\model\PolytopeFaces.h" />
     <ClInclude Include="include\model\PolytopeNode.h" />
     <ClInclude Include="include\model\PolytopeShaderBuilder.h" />
     <ClInclude Include="include\model\ShaderBuilder.h" />

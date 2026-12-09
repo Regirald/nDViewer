@@ -27,7 +27,7 @@
     <ClCompile Include="src\PolytopeNode.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\PolytopeFace.cpp">
+    <ClCompile Include="src\PolytopeFaces.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -56,7 +56,7 @@
     <ClInclude Include="include\model\PolytopeEdge.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\model\PolytopeFace.h">
+    <ClInclude Include="include\model\PolytopeFaces.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\model\PolytopeNode.h">
@@ -94,9 +94,6 @@
     </ClInclude>
     <ClInclude Include="include\model\PolytopeEdgeVertexShader.glsl">
       <Filter>Resource Files</Filter>
-    </ClInclude>
-    <ClInclude Include="include\model\Face.h">
-      <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\model\PolytopeFaceVertexShader.glsl">
       <Filter>Resource Files</Filter>

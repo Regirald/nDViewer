@@ -22,8 +22,9 @@ void FacesRenderer<Dim>::initializeGLResources()
 
 		facesVertices.push_back(std::move(vertices));
 	}
-	auto plane = std::make_unique<PolytopeFace>(facesVertices);
-	m_renderer = std::make_unique<RenderImplicitFunctionSet<3>>(std::move(plane));
+	PolytopeFaces faces = PolytopeFaces(facesVertices);
+	auto faceIndex = faces.getFaceIndex();
+	m_renderer = std::make_unique<RenderTrigSet<3>>(facesVertices, faceIndex);
 	m_renderer->m_isTransparent = true;  // Mark face renderers as transparent
 	m_renderer->initializeGLResources();
 }

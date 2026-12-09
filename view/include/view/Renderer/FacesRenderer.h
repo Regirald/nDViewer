@@ -1,7 +1,7 @@
 #pragma once
 #include "Renderer/Renderer.h"
-#include "model/PolytopeFace.h"
-#include "Renderer/RenderImplicitFunctionSet.h"
+#include "model/PolytopeFaces.h"
+#include "Renderer/RenderTrigSet.h"
 #include "model/GeometryFromTopology.h"
 #include <memory>
 #include <vector>
@@ -16,5 +16,5 @@ public:
 
 private:
 	PolytopeGeometry<Dim>* m_poly = nullptr;
-	std::unique_ptr<RenderImplicitFunctionSet<3>> m_renderer;
+	std::unique_ptr<RenderTrigSet<3>> m_renderer;
 };
