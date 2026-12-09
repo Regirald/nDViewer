@@ -9,7 +9,7 @@ class RenderTrigSet : public Renderer
 {
 	using Point = Vec<3, float>;
 public:
-	explicit RenderTrigSet(std::vector<std::vector<Point>>& vertices, std::vector<std::vector<int>>& indices)
+	explicit RenderTrigSet(std::vector<Point>& vertices, std::vector<std::vector<int>>& indices)
 		:	m_vertices(vertices), m_indices(indices) {};
 
 	~RenderTrigSet();
@@ -17,7 +17,7 @@ public:
 	void initializeGLResources();
 	void render(const ndv::RenderContext& context) override;
 
-	std::vector<std::vector<Point>> m_vertices;
+	std::vector<Point> m_vertices;
 	std::vector<std::vector<int>> m_indices;
 
 	QOpenGLShaderProgram m_program;

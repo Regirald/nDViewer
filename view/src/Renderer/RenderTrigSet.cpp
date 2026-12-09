@@ -30,17 +30,14 @@ void RenderTrigSet::initializeGLResources()
     }
 
     std::vector<float> flattenedVertices;
-    for (const auto& faceVertices : m_vertices)
+    for (int i = 0; i < m_indices.size(); ++i)
     {
-        if (faceVertices.size() < 3)
-            continue;
 
-
-        const Point first = faceVertices[0];
-        for (size_t i = 1; i + 1 < faceVertices.size(); ++i)
+        const Point first = m_vertices[m_indices[i][0]];
+        for (size_t j = 1; j + 1 < m_indices[i].size(); ++j)
         {
-            const Point second = faceVertices[i];
-            const Point third = faceVertices[i + 1];
+            const Point second = m_vertices[m_indices[i][j]];
+            const Point third = m_vertices[m_indices[i][j + 1]];
             const Point normal = normalize(cross3D(second - first, third - first));
             for (const Point& position : { first, second, third })
             {
