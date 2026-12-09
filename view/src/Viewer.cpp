@@ -75,7 +75,7 @@ void Viewer::keyPressEvent(QKeyEvent* event)
 {
     if (event->key() == Qt::Key_F11)
     {
-        m_showDebugOverlay = true;
+        m_showDebugOverlay = m_showDebugOverlay == true ? false : true;
         update();
         event->accept();
         return;
@@ -97,19 +97,6 @@ void Viewer::keyPressEvent(QKeyEvent* event)
     }
 
     QOpenGLWidget::keyPressEvent(event);
-}
-
-void Viewer::keyReleaseEvent(QKeyEvent* event)
-{
-    if (event->key() == Qt::Key_F11)
-    {
-        m_showDebugOverlay = false;
-        update();
-        event->accept();
-        return;
-    }
-
-    QOpenGLWidget::keyReleaseEvent(event);
 }
 
 void Viewer::mousePressEvent(QMouseEvent* event)
