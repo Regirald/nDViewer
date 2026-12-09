@@ -1,5 +1,4 @@
 #include "PolytopeFaces.h"
-#include "Face.h"
 
 #include <algorithm>
 #include <cmath>
