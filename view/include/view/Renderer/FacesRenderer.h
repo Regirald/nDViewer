@@ -16,5 +16,5 @@ public:
 
 private:
 	PolytopeGeometry<Dim>* m_poly = nullptr;
-	std::unique_ptr<RenderTrigSet<3>> m_renderer;
+	std::unique_ptr<RenderTrigSet> m_renderer;
 };

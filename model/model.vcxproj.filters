@@ -103,5 +103,6 @@
     <None Include="include\model\PolytopeNodeVertexShader.glsl">
       <Filter>Resource Files</Filter>
     </None>
+    <None Include="include\model\PolytopeFaceFragmentShader.glsl" />
   </ItemGroup>
 </Project>

@@ -1,13 +1,15 @@
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
 #include <QOpenGLShaderProgram>
+#include <QVector3D>
+#include <algorithm>
 #include <vector>
 #include "renderer/RenderTrigSet.h"
 #include "model/ImplicitFunctionSet.h"
+#include "model/PolytopeShaderBuilder.h"
 
 
-template<size_t Dim>
-void RenderTrigSet<Dim>::initializeGLResources()
+void RenderTrigSet::initializeGLResources()
 {
 
     gl = QOpenGLContext::currentContext()->extraFunctions();
@@ -16,59 +18,62 @@ void RenderTrigSet<Dim>::initializeGLResources()
 
     if (!m_program.isLinked())
     {
-        const char* vs =
-            "#version 120\n"
-            "uniform mat4 u_view;\n"
-            "uniform mat4 u_projection;\n"
-            "uniform vec3 u_center;\n"
-            "attribute vec3 a_position;\n"
-            "void main()\n"
-            "{\n"
-            "    vec3 worldPos = u_center + a_position;\n"
-            "    gl_Position = u_projection * u_view * vec4(worldPos, 1.0);\n"
-            "}\n";
-
-        const char* fs =
-            "#version 120\n"
-            "uniform vec3 u_color;\n"
-            "void main()\n"
-            "{\n"
-            "    gl_FragColor = vec4(u_color, 1.0);\n"
-            "}\n";
+        std::string vs = PolytopeShaderBuilder::buildVertexShader(PolytopeShaderBuilder::PolytopeShaderStyle::Face);
+        std::string fs = PolytopeShaderBuilder::buildFragmentShader(PolytopeShaderBuilder::PolytopeShaderStyle::Face);
 
 
-        bool flag0 = m_program.addShaderFromSourceCode(QOpenGLShader::Vertex, vs);
-        bool flag1 = m_program.addShaderFromSourceCode(QOpenGLShader::Fragment, fs);
+        bool flag0 = m_program.addShaderFromSourceCode(QOpenGLShader::Vertex, vs.c_str());
+        bool flag1 = m_program.addShaderFromSourceCode(QOpenGLShader::Fragment, fs.c_str());
         bool flag2 = m_program.link();
 
         assert(flag0 && flag1 && flag2);
     }
-	std::vector<Vec<Dim, float>> flattenedVertices;
-	std::vector<Vec<Dim, int>> flattenedIndices;
 
-	for (const auto& faceVertices : m_vertices)
-		for (const auto& vertex : faceVertices)
-			flattenedVertices.push_back(vertex);
-	for (const auto& faceIndices : m_indices)
-		for (const auto& index : faceIndices)
-			flattenedIndices.push_back(index);
+    std::vector<float> flattenedVertices;
+    for (const auto& faceVertices : m_vertices)
+    {
+        if (faceVertices.size() < 3)
+            continue;
+
+
+        const Point first = faceVertices[0];
+        for (size_t i = 1; i + 1 < faceVertices.size(); ++i)
+        {
+            const Point second = faceVertices[i];
+            const Point third = faceVertices[i + 1];
+            const Point normal = normalize(cross3D(second - first, third - first));
+            for (const Point& position : { first, second, third })
+            {
+                flattenedVertices.push_back(position[0]);
+                flattenedVertices.push_back(position[1]);
+                flattenedVertices.push_back(position[2]);
+                flattenedVertices.push_back(normal[0]);
+                flattenedVertices.push_back(normal[1]);
+                flattenedVertices.push_back(normal[2]);
+            }
+        }
+    }
+
+    gl->glGenVertexArrays(1, &m_vao);
+    gl->glBindVertexArray(m_vao);
 
     gl->glGenBuffers(1, &m_vbo);
     gl->glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
     gl->glBufferData(GL_ARRAY_BUFFER, flattenedVertices.size() * sizeof(float), flattenedVertices.data(), GL_STATIC_DRAW);
 
-    gl->glGenBuffers(1, &m_ebo);
-    gl->glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_ebo);
-    gl->glBufferData(GL_ELEMENT_ARRAY_BUFFER, flattenedIndices.size() * sizeof(uint32_t), flattenedIndices.data(), GL_STATIC_DRAW);
+    gl->glEnableVertexAttribArray(0);
+    gl->glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), nullptr);
+    gl->glEnableVertexAttribArray(1);
+    gl->glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), reinterpret_cast<void*>(3 * sizeof(float)));
+    gl->glBindVertexArray(0);
 
-    m_indexCount = static_cast<int>(flattenedIndices.size());
+    m_indexCount = static_cast<int>(flattenedVertices.size() / 6);
 
 
     m_initialized = true;
 }
 
-template<size_t Dim>
-void RenderTrigSet<Dim>::render(const ndv::RenderContext& context)
+void RenderTrigSet::render(const ndv::RenderContext& context)
 {
     gl = QOpenGLContext::currentContext()->extraFunctions();
     gl->initializeOpenGLFunctions();
@@ -101,18 +106,15 @@ void RenderTrigSet<Dim>::render(const ndv::RenderContext& context)
     glDisable(GL_CULL_FACE);
 
 
-    gl->glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
-    gl->glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, nullptr);
-
-    gl->glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_ebo);
-    gl->glDrawElements(GL_TRIANGLES, m_indexCount, GL_UNSIGNED_INT, nullptr);
+    gl->glBindVertexArray(m_vao);
+    gl->glDrawArrays(GL_TRIANGLES, 0, m_indexCount);
+    gl->glBindVertexArray(0);
 
     m_program.release();
 }
 
 
-template<size_t Dim>
-RenderTrigSet<Dim>::~RenderTrigSet()
+RenderTrigSet::~RenderTrigSet()
 {
     // OpenGL resources must be deleted with a compatible context current.
     if (QOpenGLContext::currentContext() && gl)
@@ -120,11 +122,8 @@ RenderTrigSet<Dim>::~RenderTrigSet()
         if (m_vbo)
             gl->glDeleteBuffers(1, &m_vbo);
 
-        if (m_ebo)
-            gl->glDeleteBuffers(1, &m_ebo);
+
+        if (m_vao)
+            gl->glDeleteVertexArrays(1, &m_vao);
     }
 }
-
-template class RenderTrigSet<2>;
-template class RenderTrigSet<3>;
-template class RenderTrigSet<4>;

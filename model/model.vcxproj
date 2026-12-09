@@ -163,6 +163,7 @@
     <ClInclude Include="include\model\PolytopeNode.h" />
     <ClInclude Include="include\model\PolytopeShaderBuilder.h" />
     <ClInclude Include="include\model\ShaderBuilder.h" />
+    <None Include="include\model\PolytopeFaceFragmentShader.glsl" />
     <None Include="include\model\PolytopeFragmentShader.glsl" />
     <ClInclude Include="include\model\ToddCoxeter.h" />
     <ClInclude Include="include\model\ImplicitFunction.h" />

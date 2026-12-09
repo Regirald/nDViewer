@@ -110,6 +110,15 @@ inline Vec<Dim, T>& operator+=(Vec<Dim, T>& a, const Vec<Dim, T>& b)
 }
 
 template <size_t Dim, typename T>
+inline bool operator==(const Vec<Dim, T>& a, const Vec<Dim, T>& b)
+{
+    for (size_t i = 0; i < Dim; ++i)
+        if (a[i] != b[i])
+            return false;
+    return true;
+}
+
+template <size_t Dim, typename T>
 inline Vec<Dim, T>& operator-=(Vec<Dim, T>& a, const Vec<Dim, T>& b)
 {
     for (size_t i = 0; i < Dim; ++i)

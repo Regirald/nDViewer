@@ -71,4 +71,17 @@ public:
 
 		return shader;
 	}
+
+	static std::string buildFragmentShader(PolytopeShaderStyle style)
+	{
+		if (style == PolytopeShaderStyle::Face)
+		{
+			std::string shader =
+#include "PolytopeFaceFragmentShader.glsl"
+				;
+			return shader;
+		}
+
+		return buildFragmentShader();
+	}
 };

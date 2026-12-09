@@ -22,9 +22,14 @@ void FacesRenderer<Dim>::initializeGLResources()
 
 		facesVertices.push_back(std::move(vertices));
 	}
-	PolytopeFaces faces = PolytopeFaces(facesVertices);
+	std::vector<Vec<3, float>> verticesInput;
+	verticesInput.reserve(m_poly->vertices.size());
+	for (const auto& vertex : m_poly->vertices)
+		verticesInput.push_back(vertex);   // waring conversion here!!
+
+	PolytopeFaces faces = PolytopeFaces(verticesInput, m_poly->faces);
 	auto faceIndex = faces.getFaceIndex();
-	m_renderer = std::make_unique<RenderTrigSet<3>>(facesVertices, faceIndex);
+	m_renderer = std::make_unique<RenderTrigSet>(facesVertices, faceIndex);
 	m_renderer->m_isTransparent = true;  // Mark face renderers as transparent
 	m_renderer->initializeGLResources();
 }
