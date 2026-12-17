@@ -13,11 +13,12 @@ uniform mat4 u_viewProjection;
 uniform mat4 u_invView;
 uniform vec3 u_cameraPos;
 
+// rotation
+uniform mat4 u_rotation;
 
 // Sphere selection
 uniform int u_quadPerPrimitive;
 uniform float u_radius;
-uniform bool u_isEdge;
 
 // Vertex-set data
 layout(std430, binding = 0) buffer PolytopeNodesData
@@ -25,13 +26,30 @@ layout(std430, binding = 0) buffer PolytopeNodesData
     vec4 u_nodeVertices[];
 };
 
+vec4 rotateVertex(vec4 vertex)
+{
+    return u_rotation * vertex;
+}
+vec3 projection(vec4 vertex)
+{
+    float strength = 0.3f;
+    float denominator = 1.0 - strength * vertex[3];
+    vertex[0] = vertex[0] / denominator;
+    vertex[1] = vertex[1] / denominator;
+    vertex[2] = vertex[2] / denominator;
+    return vertex.xyz;
+}
+
 void main()
 {
     v_instanceID = gl_InstanceID;
 
     int nodeIndex = gl_InstanceID / u_quadPerPrimitive;
 
-     vec3 centerWorld = u_nodeVertices[nodeIndex].xyz;
+    //vec4 vertex = u_nodeVertices[nodeIndex];
+    vec4 vertex = rotateVertex(u_nodeVertices[nodeIndex]);
+   
+    vec3 centerWorld = projection(vertex);
 
 
     // Direction from camera to sphere center

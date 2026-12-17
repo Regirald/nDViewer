@@ -78,6 +78,22 @@ void RenderImplicitFunctionSet<Dim>::render(const ndv::RenderContext& context)
     m_program.setUniformValue("u_invProjection", context.projection.inverted());
     m_program.setUniformValue("u_viewProjection", context.projection * context.view);
 
+
+    QMatrix4x4 rotation;
+
+    rotation.setToIdentity();
+
+    float c = std::cos(context.targetPosition[0]);
+    float s = std::sin(context.targetPosition[0]);
+
+    rotation(2, 2) = c;
+    rotation(2, 3) = -s;
+    rotation(3, 2) = s;
+    rotation(3, 3) = c;
+
+    // 4D rotation
+    m_program.setUniformValue("u_rotation", rotation);
+
     // Parameters
     m_program.setUniformValue("u_maxDistance", 100.0f);
     m_program.setUniformValue("u_maxSteps", 128);

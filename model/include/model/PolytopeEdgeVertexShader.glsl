@@ -17,16 +17,37 @@ uniform mat4 u_viewProjection;
 uniform mat4 u_invView;
 uniform vec3 u_cameraPos;
 
+uniform mat4 u_rotation;
+
 // Capsule
 uniform int u_quadPerPrimitive;
 uniform float u_radius;
-uniform bool u_isEdge;
+
+// Vertex-set data
+layout(std430, binding = 0) buffer PolytopeNodesData
+{
+    vec4 u_nodeVertices[];
+};
 
 // Two consecutive vec4 values per edge
-layout(std430, binding = 1) buffer PolytopeEdgeData
+layout(std430, binding = 1) buffer PolytopeEdgeIndicesData
 {
-    vec4 u_edgeVertices[];
+    int u_edgeIndices[];
 };
+
+vec4 rotateVertex(vec4 vertex)
+{
+    return u_rotation * vertex;
+}
+vec3 projection(vec4 vertex)
+{
+    float strength = 0.3f;
+    float denominator = 1.0 - strength * vertex[3];
+    vertex[0] = vertex[0] / denominator;
+    vertex[1] = vertex[1] / denominator;
+    vertex[2] = vertex[2] / denominator;
+    return vertex.xyz;
+}
 
 
 void main()
@@ -38,8 +59,8 @@ void main()
 
     float r = u_radius;
 
-    vec3 a = u_edgeVertices[edgeIndex * 2].xyz;
-    vec3 b = u_edgeVertices[edgeIndex * 2 + 1].xyz;
+    vec3 a = projection(rotateVertex(u_nodeVertices[u_edgeIndices[edgeIndex * 2]]));
+    vec3 b = projection(rotateVertex(u_nodeVertices[u_edgeIndices[edgeIndex * 2 + 1]]));
     vec3 ab = b - a;
     vec3 ba = a - b;
 
@@ -81,14 +102,6 @@ void main()
     float semiSegmentLength = length(pointFar - pointNear) * 0.5;
     
     vec3 pointClosest = pointNear + normalize(pointFar - pointNear) * dot(normalize(pointFar - pointNear), u_cameraPos - pointNear);
-//    if (dot(pointFar - pointNear, pointClosest - pointNear) < 0)
-//    {
-//        pointClosest = pointNear;
-//    }
-//    else if (length(pointClosest - pointNear) > length(pointFar - pointNear))
-//    {
-//        pointClosest = pointFar;
-//    }
 
 
     float dc = length(pointClosest - u_cameraPos);

@@ -15,10 +15,13 @@ uniform mat4 u_invView;
 uniform mat4 u_projection;
 uniform mat4 u_invProjection;
 
+uniform mat4 u_rotation;
+
+
 // Sphere selection
 uniform int u_quadPerPrimitive;
+uniform int u_primitiveCount;
 uniform float u_radius;
-uniform bool u_isEdge;
 
 // Vertex-set data
 layout(std430, binding = 0) buffer PolytopeNodesData
@@ -27,10 +30,26 @@ layout(std430, binding = 0) buffer PolytopeNodesData
 };
 
 // Edge endpoint data: two consecutive vec4 values per edge
-layout(std430, binding = 1) buffer PolytopeEdgeData
+layout(std430, binding = 1) buffer PolytopeEdgeIndicesData
 {
-    vec4 u_edgeVertices[];
+    int u_edgeIndices[];
 };
+
+
+vec4 rotateVertex(vec4 vertex)
+{
+    return u_rotation * vertex;
+}
+
+vec3 projection(vec4 vertex)
+{
+    float strength = 0.3f;
+    float denominator = 1.0 - strength * vertex[3];
+    vertex[0] = vertex[0] / denominator;
+    vertex[1] = vertex[1] / denominator;
+    vertex[2] = vertex[2] / denominator;
+    return vertex.xyz;
+}
 
 // --------------------------------------------------
 // Sphere center
@@ -40,19 +59,16 @@ vec3 getSphereCenter()
 {
     int nodeIndex = v_instanceID / u_quadPerPrimitive;
 
-    vec4 vertex = u_isEdge
-        ? u_edgeVertices[nodeIndex * 2]
-        : u_nodeVertices[nodeIndex];
-
-    return vertex.xyz;
+    return projection(rotateVertex(u_nodeVertices[nodeIndex]));
 }
 
 void getEdgeEndpoints(out vec3 a, out vec3 b)
 {
     int nodeIndex = v_instanceID / u_quadPerPrimitive;
 
-    a = u_edgeVertices[nodeIndex * 2].xyz;
-    b = u_edgeVertices[nodeIndex * 2 + 1].xyz;
+
+    a = projection(rotateVertex(u_nodeVertices[u_edgeIndices[nodeIndex * 2]]));
+    b = projection(rotateVertex(u_nodeVertices[u_edgeIndices[nodeIndex * 2 + 1]]));
 }
 
 
@@ -224,11 +240,12 @@ vec4 shadeSphere(vec3 p, vec3 center, vec3 rayDir)
 {
     vec3 reflected = reflect(rayDir, normalize(p - center));
 
-    float intensity = clamp(dot(u_lightDir, reflected), 0.0, 1.0);
+    //float intensity = clamp(dot(u_lightDir, reflected), 0.0, 1.0);
+    float intensity = float(v_instanceID) / float(u_primitiveCount);
 
-    vec3 white = vec3(0.85);
-    vec3 yellow = vec3(0.75, 0.75, 0.0);
-    vec3 color = mix(yellow, white, intensity);
+    vec3 red = vec3(0.75, 0.0, 0.0);
+    vec3 blue = vec3(0.0, 0.0, 0.75);
+    vec3 color = mix(red, blue, intensity);
 
     return vec4(color, 1.0);
 }
@@ -252,14 +269,12 @@ vec4 shadeEdge(vec3 normal, vec3 rayDir)
 
 void main()
 {
-    vec3 center = getSphereCenter();
 
     vec3 rayOrigin = u_cameraPos;
     vec3 rayDir = reconstructRayDirection();
 
     // Intersect the actual primitive represented by this quad.
     float t;
-    vec3 normal;
 
     /*__POLYTOPE_INTERSECTION_METHOD__*/
 
