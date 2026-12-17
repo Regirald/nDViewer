@@ -5,23 +5,23 @@
 #include <cmath>
 #include <limits>
 
-PolytopeEdge::PolytopeEdge(std::vector<Point> vertices_a, std::vector<Point> vertices_b, float radius)
-	: ImplicitFunctionSet<3>(std::make_unique<Cylinder>(
-		vertices_a.empty() ? Point{} : vertices_a.front(),
-		vertices_b.empty() ? Point{} : vertices_b.front(),
-		radius)),
-	m_vertices_a(std::move(vertices_a)),
-	m_vertices_b(std::move(vertices_b)),
+template <size_t Dim>
+PolytopeEdge<Dim>::PolytopeEdge(std::vector<Point>& vertices, std::vector<std::vector<int>>& edgesIndices, float radius)
+	: ImplicitFunctionSet<Dim>(nullptr),
+	m_vertices(vertices),
+	m_edgesIndices(edgesIndices),
 	m_radius(radius)
+
 {
-	m_primitiveCount = static_cast<int>(std::min(m_vertices_a.size(), m_vertices_b.size()));
-	m_quadPerPrimitive = 3;
+	this->m_primitiveCount = static_cast<int>(m_edgesIndices.size());
+	this->m_quadPerPrimitive = 3;
 	initializePolytopeEdgeBuffer();
 }
 
-PolytopeEdge::~PolytopeEdge()
+template <size_t Dim>
+PolytopeEdge<Dim>::~PolytopeEdge()
 {
-	if (m_polytopeEdgeBuffer == 0)
+	if (m_polytopeEdgesIndicesBuffer == 0)
 		return;
 
 	QOpenGLContext* context = QOpenGLContext::currentContext();
@@ -29,11 +29,11 @@ PolytopeEdge::~PolytopeEdge()
 	{
 		QOpenGLExtraFunctions* gl = context->extraFunctions();
 		gl->initializeOpenGLFunctions();
-		gl->glDeleteBuffers(1, &m_polytopeEdgeBuffer);
+		gl->glDeleteBuffers(1, &m_polytopeEdgesIndicesBuffer);
 	}
 }
-
-void PolytopeEdge::initializePolytopeEdgeBuffer() const
+template <size_t Dim>
+void PolytopeEdge<Dim>::initializePolytopeEdgeBuffer() const
 {
 	QOpenGLContext* context = QOpenGLContext::currentContext();
 	if (!context)
@@ -42,38 +42,35 @@ void PolytopeEdge::initializePolytopeEdgeBuffer() const
 	QOpenGLExtraFunctions* gl = context->extraFunctions();
 	gl->initializeOpenGLFunctions();
 
-	if (m_polytopeEdgeBuffer == 0)
+	std::vector<int> edgesIndicesData;
+	for (const auto& edgeIndices : m_edgesIndices)
 	{
-		std::vector<float> edgeData;
-		edgeData.reserve(static_cast<size_t>(m_primitiveCount) * 8);
+		edgesIndicesData.insert(edgesIndicesData.end(), edgeIndices.begin(), edgeIndices.end());
+	}
+	if (m_polytopeEdgesIndicesBuffer == 0)
+	{
 
-		for (int i = 0; i < m_primitiveCount; ++i)
-		{
-			const Point& a = m_vertices_a[static_cast<size_t>(i)];
-			const Point& b = m_vertices_b[static_cast<size_t>(i)];
-			edgeData.insert(edgeData.end(), { a[0], a[1], a[2], 0.0f, b[0], b[1], b[2], 0.0f });
-		}
-
-		gl->glGenBuffers(1, &m_polytopeEdgeBuffer);
-		gl->glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_polytopeEdgeBuffer);
+		gl->glGenBuffers(1, &m_polytopeEdgesIndicesBuffer);
+		gl->glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_polytopeEdgesIndicesBuffer);
 		gl->glBufferData(
 			GL_SHADER_STORAGE_BUFFER,
-			static_cast<GLsizeiptr>(edgeData.size() * sizeof(float)),
-			edgeData.data(),
+			static_cast<GLsizeiptr>(edgesIndicesData.size() * sizeof(int)),
+			edgesIndicesData.data(),
 			GL_STATIC_DRAW);
 	}
 
-	gl->glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_polytopeEdgeBuffer);
+	gl->glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_polytopeEdgesIndicesBuffer);
 	gl->glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
 }
 
-float PolytopeEdge::evaluateSDF(const Point& p) const
+template <size_t Dim>
+float PolytopeEdge<Dim>::evaluateSDF(const Point& p) const
 {
 	float distance = std::numeric_limits<float>::max();
-	for (int i = 0; i < m_primitiveCount; ++i)
+	for (int i = 0; i < this->m_primitiveCount; ++i)
 	{
-		const Point& a = m_vertices_a[static_cast<size_t>(i)];
-		const Point& b = m_vertices_b[static_cast<size_t>(i)];
+		const Point& a = m_vertices[static_cast<size_t>(m_edgesIndices[i][0])];
+		const Point& b = m_vertices[static_cast<size_t>(m_edgesIndices[i][1])];
 		const float vx = b[0] - a[0];
 		const float vy = b[1] - a[1];
 		const float vz = b[2] - a[2];
@@ -93,22 +90,27 @@ float PolytopeEdge::evaluateSDF(const Point& p) const
 	return distance;
 }
 
-void PolytopeEdge::setGLUniforms(QOpenGLShaderProgram& program) const
+template <size_t Dim>
+void PolytopeEdge<Dim>::setGLUniforms(QOpenGLShaderProgram& program) const
 {
-	program.setUniformValue("u_quadPerPrimitive", m_quadPerPrimitive);
-	program.setUniformValue("u_isEdge", true);
-
-	dynamic_cast<Cylinder*>(m_refPrimitive.get())->setRadius(m_radius);
-
-	m_refPrimitive->setGLUniforms(program);
+	program.setUniformValue("u_quadPerPrimitive", this->m_quadPerPrimitive);
+	program.setUniformValue("u_primitiveCount", this->m_primitiveCount);
+	program.setUniformValue("u_radius", m_radius);
 }
 
-const std::string PolytopeEdge::getVertexShader() const
+template <size_t Dim>
+const std::string PolytopeEdge<Dim>::getVertexShader() const
 {
 	return PolytopeShaderBuilder::buildVertexShader(PolytopeShaderBuilder::PolytopeShaderStyle::Edge);
 }
 
-const std::string PolytopeEdge::getFragmentShader() const
+template <size_t Dim>
+const std::string PolytopeEdge<Dim>::getFragmentShader() const
 {
 	return PolytopeShaderBuilder::buildFragmentShader(PolytopeShaderBuilder::PolytopeShaderStyle::Edge);
 }
+
+
+template class PolytopeEdge<2>;
+template class PolytopeEdge<3>;
+template class PolytopeEdge<4>;

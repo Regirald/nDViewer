@@ -14,5 +14,5 @@ public:
 
 private:
 	PolytopeGeometry<Dim>* m_poly = nullptr;
-	std::unique_ptr<RenderImplicitFunctionSet<3>> m_renderer;
+	std::unique_ptr<RenderImplicitFunctionSet<Dim>> m_renderer;
 };

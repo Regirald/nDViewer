@@ -64,11 +64,11 @@ public:
 			if (style == PolytopeShaderStyle::Node)
 			{
 				intersectionMethod =
+					"vec3 center = getSphereCenter();\n"
 					"if (!intersectSphere(rayOrigin, rayDir, center, u_radius, t))\n"
 					"{\n"
 					"	discard;\n"
-					" }\n"
-					"normal = normalize(rayOrigin + t * rayDir - center);\n";
+					" }\n";
 
 				shaderFunction = 
 					"shadeSphere(hitPosition, center, rayDir);";
@@ -76,6 +76,7 @@ public:
 			else if (style == PolytopeShaderStyle::Edge)
 			{
 				intersectionMethod =
+					"		 vec3 normal;\n"	
 					"        vec3 a;\n"
 					"        vec3 b;\n"
 					"        getEdgeEndpoints(a, b);\n"
@@ -83,6 +84,7 @@ public:
 					"        {\n"
 					"            discard;\n"
 					"		 }";
+
 				shaderFunction = 
 					"shadeEdge(normal, rayDir);";
 			}

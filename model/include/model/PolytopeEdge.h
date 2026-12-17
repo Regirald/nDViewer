@@ -10,12 +10,13 @@
 #include <string>
 #include <vector>
 
-class PolytopeEdge : public ImplicitFunctionSet<3>
+template <size_t Dim>
+class PolytopeEdge : public ImplicitFunctionSet<Dim>
 {
 public:
-	using Point = typename ImplicitFunctionSet<3>::Point;
+	using Point = typename ImplicitFunctionSet<Dim>::Point;
 
-	PolytopeEdge(std::vector<Point> vertices_a, std::vector<Point> vertices_b, float radius);
+	PolytopeEdge(std::vector<Point>& vertices, std::vector<std::vector<int>>& edgesIndices, float radius);
 	~PolytopeEdge() override;
 
 	float evaluateSDF(const Point& p) const override;
@@ -25,8 +26,8 @@ public:
 
 	void initializePolytopeEdgeBuffer() const;
 
-	std::vector<Point> m_vertices_a;
-	std::vector<Point> m_vertices_b;
+	std::vector<Point> m_vertices;
+	std::vector<std::vector<int>> m_edgesIndices;
 	float m_radius;
-	mutable GLuint m_polytopeEdgeBuffer = 0;
+	mutable GLuint m_polytopeEdgesIndicesBuffer = 0;
 };

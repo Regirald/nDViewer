@@ -7,7 +7,7 @@
 class PolytopeEdgeLightRenderer : public Renderer
 {
 public:
-	PolytopeEdgeLightRenderer(const std::pair<PolytopeEdge::Point, PolytopeEdge::Point>& seg)
+	PolytopeEdgeLightRenderer(const std::pair<PolytopeEdge<3>::Point, PolytopeEdge<3>::Point>& seg)
 		: m_a(seg.first), m_b(seg.second)
 	{
 	}
@@ -17,8 +17,8 @@ public:
 
 	void initializeGLResources();
 private:
-	PolytopeEdge::Point m_a;
-	PolytopeEdge::Point m_b;
+	PolytopeEdge<3>::Point m_a;
+	PolytopeEdge<3>::Point m_b;
 
 	QOpenGLExtraFunctions* m_gl = nullptr;
 	QOpenGLShaderProgram* m_program = nullptr;

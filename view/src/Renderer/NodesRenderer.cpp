@@ -11,15 +11,15 @@ void NodesRenderer<Dim>::initializeGLResources(bool fullShadedRendering)
 		return;
 
 	//Vertices Conversion to fit dimension 3 TODO: add projection system
-	std::vector<Vec<3, float>> vertices;
+	std::vector<Vec<Dim, float>> vertices;
 	for (const auto& vertex : m_poly->vertices)
 	{
 		vertices.push_back(vertex);
 	}
 
 	constexpr float m_radius = 0.25f;
-	auto polytopeNode = std::make_unique<PolytopeNode>(vertices, m_radius);
-	m_renderer = std::make_unique<RenderImplicitFunctionSet<3>>(std::move(polytopeNode));
+	auto polytopeNode = std::make_unique<PolytopeNode<Dim>>(vertices, m_radius);
+	m_renderer = std::make_unique<RenderImplicitFunctionSet<Dim>>(std::move(polytopeNode));
 	m_renderer->initializeGLResources();
 }
 
