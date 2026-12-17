@@ -20,7 +20,7 @@ uniform float u_radius;
 uniform bool u_isEdge;
 
 // Vertex-set data
-layout(std430, binding = 0) buffer VerticeSetData
+layout(std430, binding = 0) buffer PolytopeNodesData
 {
     vec4 u_nodeVertices[];
 };

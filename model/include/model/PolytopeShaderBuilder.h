@@ -43,35 +43,6 @@ public:
 		return shader;
 	}
 
-	static std::string buildFragmentShader()
-	{
-		std::string shader =
-#include "PolytopeFragmentShader.glsl"
-			;
-
-		//std::string shadingFunction;
-		//switch (style)
-		//{
-		//case PolytopeShaderStyle::Face:
-		//	shadingFunction = "shadeFace(p, rayDir)";
-		//	break;
-		//case PolytopeShaderStyle::Edge:
-		//	shadingFunction = "shadeEdge(p, rayDir)";
-		//	break;
-		//case PolytopeShaderStyle::Node:
-		//	shadingFunction = "shadeNode(p, rayDir)";
-		//	break;
-		//}
-
-
-
-		//replaceMarker(shader, "/*__POLYTOPE_UNIFORMS__*/", uniforms);
-		//replaceMarker(shader, "/*__POLYTOPE_DST_FUNCTION__*/", dstFunction);
-		//replaceMarker(shader, "/*__POLYTOPE_HIT_SHADER__*/", shadingFunction);
-
-		return shader;
-	}
-
 	static std::string buildFragmentShader(PolytopeShaderStyle style)
 	{
 		if (style == PolytopeShaderStyle::Face)
@@ -81,7 +52,46 @@ public:
 				;
 			return shader;
 		}
+		if (style == PolytopeShaderStyle::Node || style == PolytopeShaderStyle::Edge)
+		{
+			std::string shader =
+#include "PolytopeFragmentShader.glsl"
+			;
 
-		return buildFragmentShader();
+			std::string intersectionMethod;
+			std::string shaderFunction;
+			
+			if (style == PolytopeShaderStyle::Node)
+			{
+				intersectionMethod =
+					"if (!intersectSphere(rayOrigin, rayDir, center, u_radius, t))\n"
+					"{\n"
+					"	discard;\n"
+					" }\n"
+					"normal = normalize(rayOrigin + t * rayDir - center);\n";
+
+				shaderFunction = 
+					"shadeSphere(hitPosition, center, rayDir);";
+			}
+			else if (style == PolytopeShaderStyle::Edge)
+			{
+				intersectionMethod =
+					"        vec3 a;\n"
+					"        vec3 b;\n"
+					"        getEdgeEndpoints(a, b);\n"
+					"        if (!intersectCapsule(rayOrigin, rayDir, a, b, u_radius, t, normal))\n"
+					"        {\n"
+					"            discard;\n"
+					"		 }";
+				shaderFunction = 
+					"shadeEdge(normal, rayDir);";
+			}
+
+			replaceMarker(shader, "/*__POLYTOPE_INTERSECTION_METHOD__*/", intersectionMethod);
+			replaceMarker(shader, "/*__POLYTOPE_SHADE_FUNCTION__*/", shaderFunction);
+			return shader;
+		}
+		return std::string();
 	}
+
 };

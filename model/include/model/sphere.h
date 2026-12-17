@@ -46,8 +46,8 @@ public:
     void setGLUniforms(QOpenGLShaderProgram& program) const override
     {
 		ImplicitFunction<3>::setGLUniforms(program);
-        program.setUniformValue(m_uniformsNames[3].c_str(), QVector3D(m_center[0], m_center[1], m_center[2]));
         program.setUniformValue(m_uniformsNames[2].c_str(), m_radius);
+        program.setUniformValue(m_uniformsNames[3].c_str(), QVector3D(m_center[0], m_center[1], m_center[2]));
     }
 
 

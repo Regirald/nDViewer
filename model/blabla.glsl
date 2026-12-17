@@ -3,19 +3,28 @@
 
 #extension GL_ARB_shader_storage_buffer_object : require
 
-layout(location = 0) in vec2 a_quadPosition;
-noperspective out vec2 v_uv;
+noperspective in vec2 v_uv;
+flat in int v_instanceID;
 
 // Camera
-uniform mat4 u_viewProjection;
-uniform mat4 u_invView;
 uniform vec3 u_cameraPos;
-
+uniform vec3 u_lightDir;
+uniform vec3 u_face_normal;
+uniform mat4 u_view;
+uniform mat4 u_invView;
+uniform mat4 u_projection;
+uniform mat4 u_invProjection;
 
 // Sphere selection
-uniform int u_currentSphereIndex;
+uniform int u_quadPerPrimitive;
 uniform float u_radius;
 uniform bool u_isEdge;
+
+// Vertex-set data
+layout(std430, binding = 0) buffer PolytopeNodesData
+{
+    vec4 u_nodeVertices[];
+};
 
 // Edge endpoint data: two consecutive vec4 values per edge
 layout(std430, binding = 1) buffer PolytopeEdgeData
@@ -23,45 +32,250 @@ layout(std430, binding = 1) buffer PolytopeEdgeData
     vec4 u_edgeVertices[];
 };
 
-void main()
+// --------------------------------------------------
+// Sphere center
+// --------------------------------------------------
+
+vec3 getSphereCenter()
 {
+    int nodeIndex = v_instanceID / u_quadPerPrimitive;
 
-    int edgeOffset = u_currentSphereIndex * 2;
-    vec3 a = u_edgeVertices[edgeOffset].xyz;
-    vec3 b = u_edgeVertices[edgeOffset + 1].xyz;
-    vec3 centerEdge = (a + b) * 0.5;
-    vec4 a_proj = u_viewProjection * vec4(a, 1.0);
-    vec4 b_proj = u_viewProjection * vec4(b, 1.0);
-    float semiLength_proj = length(b_proj - a_proj) * 0.5;
-    vec4 center_proj = u_viewProjection * vec4((a + b) * 0.5, 1.0);
+    vec4 vertex = u_isEdge
+        ? u_edgeVertices[nodeIndex * 2]
+        : u_nodeVertices[nodeIndex];
 
-    vec2 right_proj = normalize(b_proj.xy / b_proj.w - a_proj.xy / a_proj.w);
-    vec2 up_proj = vec2(-right_proj.y, right_proj.x);    
-
-
-
-
-
-
-    // Direction from camera to sphere center
-    vec3 viewDir = normalize(centerEdge - u_cameraPos);
-
-    // Camera-facing orthonormal basis
-    vec3 right = normalize(cross(viewDir, normalize(u_invView[1].xyz)));
-    vec3 up = normalize(cross(right, viewDir));
-
-    vec3 a_radius = a + right * u_radius;
-    vec3 b_radius = b + right * u_radius;
-    vec3 a_radius_proj = u_viewProjection * vec4(a_radius, 1.0);
-    vec3 b_radius_proj = u_viewProjection * vec4(b_radius, 1.0);
-    float a_radius_proj_length = length(a_radius_proj.xy / a_radius_proj.w - a_proj.xy / a_proj.w);
-    float b_radius_proj_length = length(b_radius_proj.xy / b_radius_proj.w - b_proj.xy / b_proj.w);
-
-    gl_Position = center_proj 
-                + (right_proj * a_quadPosition.x * (a_radius_proj_length + semiLength_proj)) 
-                + (up_proj * a_quadPosition.y * (b_radius_proj_length + semiLength_proj));
-
-
-    v_uv = (gl_Position.xy / gl_Position.w) * 0.5 + 0.5;
+    return vertex.xyz;
 }
 
+void getEdgeEndpoints(out vec3 a, out vec3 b)
+{
+    int nodeIndex = v_instanceID / u_quadPerPrimitive;
+
+    a = u_edgeVertices[nodeIndex * 2].xyz;
+    b = u_edgeVertices[nodeIndex * 2 + 1].xyz;
+}
+
+
+// --------------------------------------------------
+// Ray / sphere intersection
+// --------------------------------------------------
+
+bool intersectSphere(
+    vec3 ro,
+    vec3 rd,
+    vec3 center,
+    float radius,
+    out float t
+)
+{
+    vec3 oc = ro - center;
+
+    float b = dot(oc, rd);
+    float c = dot(oc, oc) - radius * radius;
+
+    float h = b * b - c;
+
+    if (h < 0.0)
+        return false;
+
+    float s = sqrt(h);
+
+    float tNear = -b - s;
+    float tFar  = -b + s;
+
+    bool inside = c < 0.0;
+
+    // Outside: front surface
+    // Inside: exit surface
+    t = inside ? tFar : tNear;
+
+    return t > 0.0;
+}
+
+
+
+// --------------------------------------------------
+// Ray / capsule intersection
+// --------------------------------------------------
+
+bool intersectSphereAt(
+    vec3 ro,
+    vec3 rd,
+    vec3 center,
+    float radius,
+    out float t
+)
+{
+    vec3 oc = ro - center;
+    float b = dot(oc, rd);
+    float c = dot(oc, oc) - radius * radius;
+    float h = b * b - c;
+
+    if (h < 0.0)
+        return false;
+
+    float s = sqrt(h);
+    float tNear = -b - s;
+    float tFar = -b + s;
+    t = tNear > 0.0 ? tNear : tFar;
+    return t > 0.0;
+}
+
+bool intersectCapsule(
+    vec3 ro,
+    vec3 rd,
+    vec3 a,
+    vec3 b,
+    float radius,
+    out float t,
+    out vec3 normal
+)
+{
+    vec3 ba = b - a;
+    vec3 oa = ro - a;
+    float baba = dot(ba, ba);
+    float bestT = 1e30;
+    vec3 bestNormal = vec3(0.0);
+    bool hit = false;
+
+    if (baba > 1e-8)
+    {
+        float bard = dot(ba, rd);
+        float baoa = dot(ba, oa);
+        float rdoa = dot(rd, oa);
+        float oaoa = dot(oa, oa);
+        float qa = baba - bard * bard;
+        float qb = baba * rdoa - baoa * bard;
+        float qc = baba * oaoa - baoa * baoa - radius * radius * baba;
+
+        if (abs(qa) > 1e-8)
+        {
+            float h = qb * qb - qa * qc;
+            if (h >= 0.0)
+            {
+                float sqrtH = sqrt(h);
+                float t0 = (-qb - sqrtH) / qa;
+                float t1 = (-qb + sqrtH) / qa;
+
+                for (int i = 0; i < 2; ++i)
+                {
+                    float candidateT = i == 0 ? t0 : t1;
+                    float y = baoa + candidateT * bard;
+                    if (candidateT > 0.0 && y >= 0.0 && y <= baba && candidateT < bestT)
+                    {
+                        vec3 hitPoint = ro + candidateT * rd;
+                        vec3 axisPoint = a + (y / baba) * ba;
+                        bestT = candidateT;
+                        bestNormal = normalize(hitPoint - axisPoint);
+                        hit = true;
+                    }
+                }
+            }
+        }
+    }
+
+    float capT;
+    if (intersectSphereAt(ro, rd, a, radius, capT) && capT < bestT)
+    {
+        bestT = capT;
+        bestNormal = normalize(ro + capT * rd - a);
+        hit = true;
+    }
+
+    if (intersectSphereAt(ro, rd, b, radius, capT) && capT < bestT)
+    {
+        bestT = capT;
+        bestNormal = normalize(ro + capT * rd - b);
+        hit = true;
+    }
+
+    if (!hit)
+        return false;
+
+    t = bestT;
+    normal = bestNormal;
+    return true;
+}
+
+// --------------------------------------------------
+// Ray reconstruction
+// --------------------------------------------------
+
+vec3 reconstructRayDirection()
+{
+	vec2 ndc = v_uv * 2.0 - 1.0;
+
+    vec4 rayClip = vec4(ndc, -1.0, 1.0);
+
+    vec4 rayView = u_invProjection * rayClip;
+
+    rayView /= rayView.w;
+
+    return normalize((u_invView * vec4(rayView.xyz, 0.0)).xyz);
+}
+
+
+// --------------------------------------------------
+// Sphere shading
+// --------------------------------------------------
+
+
+vec4 shadeSphere(vec3 p, vec3 center, vec3 rayDir)
+{
+    vec3 reflected = reflect(rayDir, normalize(p - center));
+
+    float intensity = clamp(dot(u_lightDir, reflected), 0.0, 1.0);
+
+    vec3 white = vec3(0.85);
+    vec3 yellow = vec3(0.75, 0.75, 0.0);
+    vec3 color = mix(yellow, white, intensity);
+
+    return vec4(color, 1.0);
+}
+
+vec4 shadeEdge(vec3 normal, vec3 rayDir)
+{
+    vec3 reflected = reflect(rayDir, normal);
+
+    float intensity = clamp(dot(u_lightDir, reflected), 0.0, 1.0);
+
+	vec3 white = vec3(0.85);
+	vec3 grey = vec3(0.75);
+	vec3 color =  mix(grey, white, intensity);
+	return vec4(color, 1.0);
+}
+
+
+// --------------------------------------------------
+// Main
+// --------------------------------------------------
+
+void main()
+{
+    vec3 center = getSphereCenter();
+
+    vec3 rayOrigin = u_cameraPos;
+    vec3 rayDir = reconstructRayDirection();
+
+    // Intersect the actual primitive represented by this quad.
+    float t;
+    vec3 normal;
+
+    __POLYTOPE_INTERSECTION_METHOD__
+
+    vec3 hitPosition = rayOrigin + t * rayDir;
+
+    // Project the actual sphere intersection
+    vec4 clip = u_projection * u_view * vec4(hitPosition, 1.0);
+
+    float ndcDepth = clip.z / clip.w;
+
+    float depth = ndcDepth * 0.5 + 0.5;
+
+
+
+    // Write actual sphere depth, not bounding cube depth
+    gl_FragDepth = depth;
+
+    gl_FragColor = __POLYTOPE_SHADE_FUNCTION__;
+}

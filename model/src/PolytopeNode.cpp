@@ -101,6 +101,6 @@ const std::string PolytopeNode::getVertexShader() const
 
 const std::string PolytopeNode::getFragmentShader() const
 {
-	return PolytopeShaderBuilder::buildFragmentShader();
+	return PolytopeShaderBuilder::buildFragmentShader(PolytopeShaderBuilder::PolytopeShaderStyle::Node);
 }
 

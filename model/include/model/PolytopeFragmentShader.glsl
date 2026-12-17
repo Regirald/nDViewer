@@ -21,7 +21,7 @@ uniform float u_radius;
 uniform bool u_isEdge;
 
 // Vertex-set data
-layout(std430, binding = 0) buffer VerticeSetData
+layout(std430, binding = 0) buffer PolytopeNodesData
 {
     vec4 u_nodeVertices[];
 };
@@ -261,24 +261,7 @@ void main()
     float t;
     vec3 normal;
 
-    if (u_isEdge)
-    {
-        vec3 a;
-        vec3 b;
-        getEdgeEndpoints(a, b);
-        if (!intersectCapsule(rayOrigin, rayDir, a, b, u_radius, t, normal))
-        {
-            discard;
-        }
-    }
-    else
-    {
-        if (!intersectSphere(rayOrigin, rayDir, center, u_radius, t))
-        {
-            discard;
-        }
-        normal = normalize(rayOrigin + t * rayDir - center);
-    }
+    /*__POLYTOPE_INTERSECTION_METHOD__*/
 
     vec3 hitPosition = rayOrigin + t * rayDir;
 
@@ -294,8 +277,6 @@ void main()
     // Write actual sphere depth, not bounding cube depth
     gl_FragDepth = depth;
 
-    gl_FragColor = u_isEdge
-        ? shadeEdge(normal, rayDir)
-        : shadeSphere(hitPosition, center, rayDir);
+    gl_FragColor = /*__POLYTOPE_SHADE_FUNCTION__*/
 }
 )POLY_FRAG_SHADER"
