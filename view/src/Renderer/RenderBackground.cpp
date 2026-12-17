@@ -303,7 +303,33 @@ void RenderBackground::render(const ndv::RenderContext& context)
     DrawAxisArrows3D(context.view, context.projection);
 
 
-    std::ostringstream fpsText;
-    fpsText << "FPS: " << std::fixed << std::setprecision(1) << fps;
-    DrawText2D(-0.95f, 0.9f, fpsText.str());
+
+    if (context.showDebugOverlay)
+    {
+        glDepthFunc(GL_ALWAYS);
+        glDepthRange(0.0, 0.0);
+
+        std::ostringstream cameraText;
+        cameraText << std::fixed << std::setprecision(2)
+            << "Camera: ("
+            << context.cameraPosition.x() << ", "
+            << context.cameraPosition.y() << ", "
+            << context.cameraPosition.z() << ")";
+        DrawText2D(-0.95f, 0.9f, cameraText.str());
+
+        std::ostringstream targetText;
+        targetText << std::fixed << std::setprecision(2)
+            << "Target: ("
+            << context.targetPosition.x() << ", "
+            << context.targetPosition.y() << ", "
+            << context.targetPosition.z() << ")";
+        DrawText2D(-0.95f, 0.85f, targetText.str());
+
+        std::ostringstream fpsText;
+        fpsText << "FPS: " << std::fixed << std::setprecision(1) << fps;
+        DrawText2D(-0.95f, 0.80f, fpsText.str());
+
+        glDepthRange(0.0, 1.0);
+        glDepthFunc(GL_LESS);
+    }
 }

@@ -1,53 +1,72 @@
 #pragma once
 #include "ImplicitFunction.h"
-#include "ImplicitFunctionOperator.h"
 #include <QVector3D>
 
 
 class Sphere : public ImplicitFunction<3> {
 public:
+    std::shared_ptr<ImplicitFunction<3>> clone() const override
+    {
+        return std::make_shared<Sphere>(*this);
+    }
+
 	Sphere(Vec<3, float> center = { 0.f, 0.f, 0.f }, float radius = 1.f)
-        : center(center), radius(radius){
-        m_boundsMin = QVector3D(center[0] - radius, center[1] - radius, center[2] - radius);
-        m_boundsMax = QVector3D(center[0] + radius, center[1] + radius, center[2] + radius);
+        : m_center(center), m_radius(radius){
+        initializeUniformNames();
+        m_boundsMin = QVector3D(m_center[0] - m_radius, m_center[1] - m_radius, m_center[2] - m_radius);
+        m_boundsMax = QVector3D(m_center[0] + m_radius, m_center[1] + m_radius, m_center[2] + m_radius);
     }
 
     float evaluateSDF(const Point& p) const override {
-        return std::sqrt((p[0] - center[0]) * (p[0] - center[0]) +
-            (p[1] - center[1]) * (p[1] - center[1]) +
-            (p[2] - center[2]) * (p[2] - center[2])) -
-            radius;
+        return std::sqrt((p[0] - m_center[0]) * (p[0] - m_center[0]) +
+            (p[1] - m_center[1]) * (p[1] - m_center[1]) +
+            (p[2] - m_center[2]) * (p[2] - m_center[2])) -
+            m_radius;
     }
 
-    Vec<3, float> center = { 0.f, 0.f, 0.f };
-    float radius = 1.f;
-    mutable std::string u_radius;
-    mutable std::string u_center;
 
 
-    std::string buildGLSL(GLSLContext& ctx) const override
+
+    const std::string buildSDF() const override
     {
-
-            std::string fname = ctx.makeName("sdf_sphere");
-            u_radius = ctx.makeUniformUnique("u_radius", "float");
-            u_center = ctx.makeUniformUnique("u_center", "vec3");
-
-            ctx.append("float " + fname + "(vec3 p) {");
-            ctx.append("    return length(p - " + u_center + ") - " + u_radius + ";");
-            ctx.append("}");
-
-            return fname;
-       }
-
-    const std::string getGLSL_parameters() const override
-    {
-        return std::string("uniform vec3 center;\nuniform float radius;\n");
+        return "float " + m_dstFunctionName + "(vec3 p)\n"
+            "{\n"
+            "    return length(p - " + m_uniformsNames[3] + ") - " + m_uniformsNames[2] + ";\n"
+            "}\n";
     }
+
+    const std::string buildUniforms() const override
+    {
+        return ImplicitFunction<3>::buildUniforms()
+            + "uniform float " + m_uniformsNames[2] + ";\n"
+            + "uniform vec3 " + m_uniformsNames[3] + ";\n";
+    }
+
 
     void setGLUniforms(QOpenGLShaderProgram& program) const override
     {
 		ImplicitFunction<3>::setGLUniforms(program);
-        program.setUniformValue(u_center.c_str(), QVector3D(center[0], center[1], center[2]));
-        program.setUniformValue(u_radius.c_str(), radius);
+        program.setUniformValue(m_uniformsNames[3].c_str(), QVector3D(m_center[0], m_center[1], m_center[2]));
+        program.setUniformValue(m_uniformsNames[2].c_str(), m_radius);
     }
+
+
+	void setRadius(float radius) {
+		m_radius = radius;
+		m_boundsMin = QVector3D(m_center[0] - m_radius, m_center[1] - m_radius, m_center[2] - m_radius);
+		m_boundsMax = QVector3D(m_center[0] + m_radius, m_center[1] + m_radius, m_center[2] + m_radius);
+	}
+
+private:
+
+    void initializeUniformNames()
+    {
+        ImplicitFunction<3>::initializeUniformNames();
+        m_uniformsNames.push_back("u_radius");
+        m_uniformsNames.push_back("u_center");
+    }
+
+
+    Vec<3, float> m_center = { 0.f, 0.f, 0.f };
+    float m_radius = 1.f;
 };

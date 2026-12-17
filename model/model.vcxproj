@@ -24,6 +24,8 @@
     <ProjectGuid>{275dee19-782c-4f71-b27e-5d132a32b95c}</ProjectGuid>
     <RootNamespace>model</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <Keyword>QtVS_v304</Keyword>
+    <QtMsBuild Condition="'$(QtMsBuild)'=='' OR !Exists('$(QtMsBuild)\qt.targets')">$(MSBuildProjectDirectory)\..\view\QtMsBuild</QtMsBuild>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
@@ -53,6 +55,11 @@
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="$(QtMsBuild)\qt_defaults.props" Condition="Exists('$(QtMsBuild)\qt_defaults.props')" />
+  <PropertyGroup Label="QtSettings" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <QtModules>core;gui;widgets;opengl;openglwidgets</QtModules>
+    <QtInstall>6.11.0_msvc2022_64</QtInstall>
+  </PropertyGroup>
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
   <ImportGroup Label="Shared">
@@ -105,7 +112,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)include\model;$(SolutionDir)Core/include;$(SolutionDir)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)include\model;$(SolutionDir)Model\include;$(SolutionDir)Logic\include;$(SolutionDir)Core/include;$(SolutionDir)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -134,27 +141,39 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\CoxeterPresentation.cpp" />
+    <ClCompile Include="src\PolytopeFaces.cpp" />
+    <ClCompile Include="src\PolytopeNode.cpp" />
     <ClCompile Include="src\ToddCoxeter.cpp" />
+    <ClCompile Include="src\PolytopeEdge.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Circle.h" />
+    <ClInclude Include="blabla.glsl" />
+    <ClInclude Include="include\model\AccelerationStructureBVH.h" />
+    <ClInclude Include="include\model\cylinder.h" />
+    <ClInclude Include="include\model\GeneralFragmentShader.glsl" />
+    <ClInclude Include="include\model\GeneralVertexShader.glsl" />
+    <ClInclude Include="include\model\PolytopeEdgeVertexShader.glsl" />
+    <ClInclude Include="include\model\ImplicitFunctionSet.h" />
+    <ClInclude Include="include\model\PolytopeFaceVertexShader.glsl" />
     <ClInclude Include="include\model\PolytopeNodeLight.h" />
     <ClInclude Include="include\model\PolytopeEdge.h" />
     <ClInclude Include="include\model\GeometryFromTopology.h" />
     <ClInclude Include="include\model\CoxeterPresentation.h" />
-    <ClInclude Include="include\model\PolytopeFace.h" />
+    <ClInclude Include="include\model\PolytopeFaces.h" />
     <ClInclude Include="include\model\PolytopeNode.h" />
-    <ClInclude Include="include\model\spheres.h" />
-    <ClInclude Include="include\model\TestFile.h" />
+    <ClInclude Include="include\model\PolytopeShaderBuilder.h" />
+    <ClInclude Include="include\model\ShaderBuilder.h" />
+    <None Include="include\model\PolytopeFaceFragmentShader.glsl" />
+    <None Include="include\model\PolytopeFragmentShader.glsl" />
     <ClInclude Include="include\model\ToddCoxeter.h" />
     <ClInclude Include="include\model\ImplicitFunction.h" />
     <ClInclude Include="include\model\ImplicitFunctionOperator.h" />
-    <ClInclude Include="include\model\LevelSet.h" />
-    <ClInclude Include="include\model\Manifold.h" />
     <ClInclude Include="include\model\Mesh.h" />
     <ClInclude Include="include\model\sphere.h" />
+    <None Include="include\model\PolytopeNodeVertexShader.glsl" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Import Project="$(QtMsBuild)\qt.targets" Condition="Exists('$(QtMsBuild)\qt.targets')" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
 </Project>

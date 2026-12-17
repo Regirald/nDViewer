@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="Source Files">
@@ -21,24 +21,24 @@
     <ClCompile Include="src\ToddCoxeter.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\PolytopeEdge.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\PolytopeNode.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\PolytopeFaces.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\model\ImplicitFunction.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="include\model\LevelSet.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="include\model\Manifold.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\model\Mesh.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\model\sphere.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Circle.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\model\ImplicitFunctionOperator.h">
@@ -50,19 +50,13 @@
     <ClInclude Include="include\model\ToddCoxeter.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\model\TestFile.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="include\model\GeometryFromTopology.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="include\model\spheres.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\model\PolytopeEdge.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\model\PolytopeFace.h">
+    <ClInclude Include="include\model\PolytopeFaces.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\model\PolytopeNode.h">
@@ -71,5 +65,44 @@
     <ClInclude Include="include\model\PolytopeNodeLight.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="include\model\PolytopeShaderBuilder.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <None Include="include\model\PolytopeFragmentShader.glsl">
+      <Filter>Resource Files</Filter>
+    </None>
+    <ClInclude Include="blabla.glsl">
+      <Filter>Resource Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\model\AccelerationStructureBVH.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\model\ShaderBuilder.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\model\GeneralFragmentShader.glsl">
+      <Filter>Resource Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\model\ImplicitFunctionSet.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\model\GeneralVertexShader.glsl">
+      <Filter>Resource Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\model\cylinder.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\model\PolytopeEdgeVertexShader.glsl">
+      <Filter>Resource Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\model\PolytopeFaceVertexShader.glsl">
+      <Filter>Resource Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="include\model\PolytopeNodeVertexShader.glsl">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="include\model\PolytopeFaceFragmentShader.glsl" />
   </ItemGroup>
 </Project>

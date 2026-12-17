@@ -22,13 +22,13 @@ public:
     }
 
     template <size_t Dim>
-    inline void setImplicitFunction(ImplicitFunction<Dim>* implicitFunction)
+    inline void setImplicitFunction(std::shared_ptr<ImplicitFunction<Dim>> implicitFunction)
     {
         renderingManager.setImplicitFunction(implicitFunction);
     }
 
 public slots:
-    inline void setPolytope(PolytopeGeometry3D* polytope)
+    inline void setPolytope(AbstractPolytopeGeometry* polytope)
     {
         makeCurrent();
 
@@ -44,9 +44,9 @@ public slots:
     {
         renderingManager.context().fullShadedRendering = enabled;
 
-        RenderPolytope* polytopeRenderer = dynamic_cast<RenderPolytope*>(renderingManager.getPolytopeRenderer()->get());
-        if (polytopeRenderer)
-		    polytopeRenderer->m_initialized = false;
+        PolytopeRendererProxy* polytopeRenderer = dynamic_cast<PolytopeRendererProxy*>(renderingManager.getPolytopeRenderer()->get());
+        if (polytopeRenderer && polytopeRenderer->m_polytopeRenderer)
+		    polytopeRenderer->m_polytopeRenderer->m_initialized = false;
 
     }
 
@@ -77,6 +77,7 @@ private:
     float m_pitch   = 0.0f;
     float m_zoom    = 1.0f;
     float m_baseDistance = 3.0f;
+    bool m_showDebugOverlay = false;
 
 
     RenderingManager renderingManager;

@@ -6,7 +6,7 @@
 #include "model/ImplicitFunction.h"
 
 template<size_t Dim>
-RenderImplicitFunction<Dim>::RenderImplicitFunction(std::unique_ptr<ImplicitFunction<Dim>> implicitFunction)
+RenderImplicitFunction<Dim>::RenderImplicitFunction(std::shared_ptr<ImplicitFunction<Dim>> implicitFunction)
     : m_implicitFunction(std::move(implicitFunction))
 {
 }
@@ -14,50 +14,17 @@ RenderImplicitFunction<Dim>::RenderImplicitFunction(std::unique_ptr<ImplicitFunc
 template<size_t Dim>
 void RenderImplicitFunction<Dim>::initializeGLResources()
 {
-    if (!m_implicitFunction)
-        return;
-
-    QOpenGLContext* ctx = QOpenGLContext::currentContext();
-    gl = ctx->extraFunctions();
+    gl = QOpenGLContext::currentContext()->extraFunctions();
     gl->initializeOpenGLFunctions();
 
-    // -------------------------
-    // Compile shaders
-    // -------------------------
+
     if (!m_program.isLinked())
     {
-        const char* vs = R"(
-            #version 330 core
-
-            layout(location = 0) in vec2 a_position;
-            out vec2 v_uv;
-
-            void main()
-            {
-                v_uv = a_position * 0.5 + 0.5;
-                gl_Position = vec4(a_position, 0.0, 1.0);
-            }
-           )";
-        // Build fragment shader by inserting parameter declarations right
-        // after the #version directive provided by the fragment template.
+        std::string vs = m_implicitFunction->getVertexShader();
         std::string fs = m_implicitFunction->getFragmentShader();
-        const std::string params = m_implicitFunction->getGLSL_parameters();
-        const std::string versionStr = "#version 330 core";
-        size_t vpos = fs.find(versionStr);
-        if (vpos != std::string::npos)
-        {
-            size_t newline = fs.find('\n', vpos);
-            size_t insertPos = (newline != std::string::npos) ? newline + 1 : vpos + versionStr.size();
-            fs.insert(insertPos, params);
-        }
-        else
-        {
-            // Fallback: prefix version and params
-            fs = versionStr + std::string("\n") + params + fs;
-        }
-        
 
-        bool flag0 = m_program.addShaderFromSourceCode(QOpenGLShader::Vertex, vs);
+
+        bool flag0 = m_program.addShaderFromSourceCode(QOpenGLShader::Vertex, vs.c_str());
         bool flag1 = m_program.addShaderFromSourceCode(QOpenGLShader::Fragment, fs.c_str());
         bool flag2 = m_program.link();
 
@@ -98,10 +65,7 @@ void RenderImplicitFunction<Dim>::render(const ndv::RenderContext& context)
     if (!m_initialized)
         initializeGLResources();
 
-    if (!m_initialized)
-        return;
-
-    bool truc = m_program.bind();
+    assert(m_program.bind());
 
 
     // Let implicit function upload its uniforms
