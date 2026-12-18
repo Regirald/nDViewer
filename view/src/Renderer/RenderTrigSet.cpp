@@ -9,7 +9,8 @@
 #include "model/PolytopeShaderBuilder.h"
 
 
-void RenderTrigSet::initializeGLResources()
+template <size_t Dim>
+void RenderTrigSet<Dim>::initializeGLResources()
 {
 
     gl = QOpenGLContext::currentContext()->extraFunctions();
@@ -29,7 +30,15 @@ void RenderTrigSet::initializeGLResources()
         assert(flag0 && flag1 && flag2);
     }
 
+
     std::vector<float> flattenedVertices;
+    auto pushVertex = [&flattenedVertices](const Point& position) {
+        for (size_t i = 0; i < Dim; ++i)
+        {
+            flattenedVertices.push_back(position[i]);
+        }
+        };
+
     for (int i = 0; i < m_indices.size(); ++i)
     {
 
@@ -38,16 +47,10 @@ void RenderTrigSet::initializeGLResources()
         {
             const Point second = m_vertices[m_indices[i][j]];
             const Point third = m_vertices[m_indices[i][j + 1]];
-            const Point normal = normalize(cross3D(second - first, third - first));
-            for (const Point& position : { first, second, third })
-            {
-                flattenedVertices.push_back(position[0]);
-                flattenedVertices.push_back(position[1]);
-                flattenedVertices.push_back(position[2]);
-                flattenedVertices.push_back(normal[0]);
-                flattenedVertices.push_back(normal[1]);
-                flattenedVertices.push_back(normal[2]);
-            }
+
+            pushVertex(first);
+            pushVertex(second);
+            pushVertex(third);
         }
     }
 
@@ -59,18 +62,20 @@ void RenderTrigSet::initializeGLResources()
     gl->glBufferData(GL_ARRAY_BUFFER, flattenedVertices.size() * sizeof(float), flattenedVertices.data(), GL_STATIC_DRAW);
 
     gl->glEnableVertexAttribArray(0);
-    gl->glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), nullptr);
+    gl->glVertexAttribPointer(0, Dim, GL_FLOAT, GL_FALSE, Dim * sizeof(float), nullptr);
     gl->glEnableVertexAttribArray(1);
-    gl->glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), reinterpret_cast<void*>(3 * sizeof(float)));
+    gl->glVertexAttribPointer(1, Dim, GL_FLOAT, GL_FALSE, Dim * sizeof(float), reinterpret_cast<void*>(Dim * sizeof(float)));
+    gl->glEnableVertexAttribArray(2);
+    gl->glVertexAttribPointer(2, Dim, GL_FLOAT, GL_FALSE, Dim * sizeof(float), reinterpret_cast<void*>(2 * Dim * sizeof(float)));
     gl->glBindVertexArray(0);
 
-    m_indexCount = static_cast<int>(flattenedVertices.size() / 6);
-
+    m_indexCount = static_cast<int>(flattenedVertices.size() / (Dim));
 
     m_initialized = true;
 }
 
-void RenderTrigSet::render(const ndv::RenderContext& context)
+template <size_t Dim>
+void RenderTrigSet<Dim>::render(const ndv::RenderContext& context)
 {
     gl = QOpenGLContext::currentContext()->extraFunctions();
     gl->initializeOpenGLFunctions();
@@ -90,6 +95,21 @@ void RenderTrigSet::render(const ndv::RenderContext& context)
     m_program.setUniformValue("u_projection", context.projection);
     m_program.setUniformValue("u_invProjection", context.projection.inverted());
     m_program.setUniformValue("u_viewProjection", context.projection * context.view);
+
+    QMatrix4x4 rotation;
+
+    rotation.setToIdentity();
+
+    float c = std::cos(context.targetPosition[0]);
+    float s = std::sin(context.targetPosition[0]);
+
+    rotation(2, 2) = c;
+    rotation(2, 3) = -s;
+    rotation(3, 2) = s;
+    rotation(3, 3) = c;
+
+    // 4D rotation
+    m_program.setUniformValue("u_rotation", rotation);
 
     // Parameters
     m_program.setUniformValue("u_maxDistance", 100.0f);
@@ -115,8 +135,8 @@ void RenderTrigSet::render(const ndv::RenderContext& context)
     m_program.release();
 }
 
-
-RenderTrigSet::~RenderTrigSet()
+template <size_t Dim>
+RenderTrigSet<Dim>::~RenderTrigSet()
 {
     // OpenGL resources must be deleted with a compatible context current.
     if (QOpenGLContext::currentContext() && gl)
@@ -129,3 +149,8 @@ RenderTrigSet::~RenderTrigSet()
             gl->glDeleteVertexArrays(1, &m_vao);
     }
 }
+
+
+template class RenderTrigSet<2>;
+template class RenderTrigSet<3>;
+template class RenderTrigSet<4>;

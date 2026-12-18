@@ -19,7 +19,7 @@ void FacesRenderer<Dim>::initializeGLResources()
 
 	PolytopeFaces faces = PolytopeFaces(verticesInput, m_poly->faces);
 	auto faceIndex = faces.getFaceIndex();
-	m_renderer = std::make_unique<RenderTrigSet>(verticesInput, faceIndex);
+	m_renderer = std::make_unique<RenderTrigSet<Dim>>(m_poly->vertices, faceIndex);
 	m_renderer->initializeGLResources();
 }
 

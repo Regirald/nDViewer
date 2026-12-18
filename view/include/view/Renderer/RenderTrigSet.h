@@ -5,9 +5,10 @@
 #include "core/Vec.h"
 #include "Renderer/Renderer.h"
 
+template <size_t Dim>
 class RenderTrigSet : public Renderer
 {
-	using Point = Vec<3, float>;
+	using Point = Vec<Dim, float>;
 public:
 	explicit RenderTrigSet(std::vector<Point>& vertices, std::vector<std::vector<int>>& indices)
 		:	m_vertices(vertices), m_indices(indices) {};
