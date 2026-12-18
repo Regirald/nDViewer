@@ -24,7 +24,6 @@ public:
 	QOpenGLExtraFunctions* gl = nullptr;
 
 	bool m_initialized = false;
-	bool m_isTransparent = false;
 	int m_indexCount = 0;
 
 	GLuint m_vbo = 0;
