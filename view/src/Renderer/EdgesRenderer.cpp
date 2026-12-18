@@ -14,7 +14,6 @@ void EdgesRenderer<Dim>::initializeGLResources(bool fullShadedRendering)
 	std::vector<std::vector<int>> edgesIndices;
 
 	for (const auto& e : m_poly->edges)
-	for (const auto& e : m_poly->edges)
 		edgesIndices.push_back(e);
 	for (const auto& vertex : m_poly->vertices)
 		vertices.push_back(vertex);
