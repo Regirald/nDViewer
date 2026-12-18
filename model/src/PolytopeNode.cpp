@@ -51,10 +51,8 @@ void PolytopeNode<Dim>::initializePolytopeNodeBuffer() const
 
 		for (const Point& vertex : m_vertices)
 		{
-			vertexData.push_back(vertex[0]);
-			vertexData.push_back(vertex[1]);
-			vertexData.push_back(vertex[2]);
-			vertexData.push_back(vertex[3]);
+			for (size_t i = 0; i < Dim; ++i)
+				vertexData.push_back(vertex[i]);
 		}
 
 		gl->glGenBuffers(1, &m_PolytopeNodesBuffer);

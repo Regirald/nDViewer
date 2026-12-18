@@ -240,12 +240,11 @@ vec4 shadeSphere(vec3 p, vec3 center, vec3 rayDir)
 {
     vec3 reflected = reflect(rayDir, normalize(p - center));
 
-    //float intensity = clamp(dot(u_lightDir, reflected), 0.0, 1.0);
-    float intensity = float(v_instanceID) / float(u_primitiveCount);
+    float intensity = clamp(dot(u_lightDir, reflected), 0.0, 1.0);
 
-    vec3 red = vec3(0.75, 0.0, 0.0);
-    vec3 blue = vec3(0.0, 0.0, 0.75);
-    vec3 color = mix(red, blue, intensity);
+    vec3 white = vec3(0.85);
+    vec3 yellow = vec3(0.75, 0.75, 0.0);
+    vec3 color = mix(yellow, white, intensity);
 
     return vec4(color, 1.0);
 }
