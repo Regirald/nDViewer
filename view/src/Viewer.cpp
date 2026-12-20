@@ -151,6 +151,13 @@ void Viewer::mouseMoveEvent(QMouseEvent* event)
     m_lastX = x;
     m_lastY = y;
 
+    if (event->modifiers() & Qt::ShiftModifier && m_leftDown)
+    {
+        emit fourDRotationDragged(dx, dy);
+        update();
+        return;
+    }
+
     if (m_leftDown)
     {
         const float sensitivity = 0.25f;

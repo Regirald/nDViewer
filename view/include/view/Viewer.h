@@ -27,6 +27,9 @@ public:
         renderingManager.setImplicitFunction(implicitFunction);
     }
 
+signals:
+    void fourDRotationDragged(int deltaX, int deltaY);
+
 public slots:
     inline void setPolytope(AbstractPolytopeGeometry* polytope)
     {
@@ -39,16 +42,22 @@ public slots:
         doneCurrent();
     }
 
-    // Toggle full shaded faces rendering (true) or cheaper vertices/edges only (false)
-    inline void setFullShaded(bool enabled)
-    {
-        renderingManager.context().fullShadedRendering = enabled;
+	// Toggle full shaded faces rendering (true) or cheaper vertices/edges only (false)
+	inline void setFullShaded(bool enabled)
+	{
+		renderingManager.context().fullShadedRendering = enabled;
 
-        PolytopeRendererProxy* polytopeRenderer = dynamic_cast<PolytopeRendererProxy*>(renderingManager.getPolytopeRenderer()->get());
-        if (polytopeRenderer && polytopeRenderer->m_polytopeRenderer)
-		    polytopeRenderer->m_polytopeRenderer->m_initialized = false;
+		PolytopeRendererProxy* polytopeRenderer = dynamic_cast<PolytopeRendererProxy*>(renderingManager.getPolytopeRenderer()->get());
+		if (polytopeRenderer && polytopeRenderer->m_polytopeRenderer)
+			polytopeRenderer->m_polytopeRenderer->m_initialized = false;
 
-    }
+	}
+
+	inline void setRotationMatrix(const QMatrix4x4& rotation)
+	{
+		renderingManager.context().rotation = rotation;
+		update();
+	}
 
 protected:
     void initializeGL() override;

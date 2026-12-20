@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QMainWindow>
+#include <QMatrix4x4>
 #include "Viewer.h"
 #include "ParamsWidget.h"
 #include "model/GeometryFromTopology.h"
@@ -21,7 +22,9 @@ public:
 public:
 	void onGenerate(int a, int b, int c);
 	void onShadedToggled(bool enabled);
+	void onRotationDragged(int deltaX, int deltaY);
 private:
+	QMatrix4x4 m_rotation;
 	ParamsWidget* m_paramsWidget = nullptr;
 	Viewer* m_viewer = nullptr;
 	std::unique_ptr<AbstractPolytopeGeometry> m_currentPolytope;
