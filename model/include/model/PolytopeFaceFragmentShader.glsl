@@ -19,7 +19,7 @@ void main()
 	float viewLight = pow(max(dot(reflect(-lightDirection, normal), normalize(u_cameraPos - v_worldPosition)), 0.0), 24.0);
 
 	vec3 blue = vec3(0.20, 0.52, 0.85);
-	vec3 color = blue * (0.25 + 0.75 * diffuse) + vec3(0.25) * viewLight;
+	vec3 color = blue * (0.25 + 0.75 * diffuse) + vec3(1.0) * viewLight;
 	gl_FragColor = vec4(color, 0.4);
 }
 
