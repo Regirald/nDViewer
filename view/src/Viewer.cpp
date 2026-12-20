@@ -168,10 +168,10 @@ void Viewer::mouseMoveEvent(QMouseEvent* event)
     {
         const float zoomSensitivity = 0.01f;
         m_zoom += -dy * zoomSensitivity;
-        if (m_zoom < 0.05f)
-            m_zoom = 0.05f;
-        if (m_zoom > 50.0f)
-            m_zoom = 50.0f;
+        if (m_zoom < 0.01f)
+            m_zoom = 0.01f;
+        if (m_zoom > 100.0f)
+            m_zoom = 100.0f;
     }
     else if (m_middleDown)
     {
