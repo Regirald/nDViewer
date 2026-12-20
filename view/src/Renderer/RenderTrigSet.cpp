@@ -32,11 +32,12 @@ void RenderTrigSet<Dim>::initializeGLResources()
 
 
     std::vector<float> flattenedVertices;
-    auto pushVertex = [&flattenedVertices](const Point& position) {
-        for (size_t i = 0; i < Dim; ++i)
+    auto pushVertex = [&flattenedVertices](const Point& position) 
         {
+        for (size_t i = 0; i < Dim; ++i)
             flattenedVertices.push_back(position[i]);
-        }
+        for (size_t i = Dim; i < 4; ++i)
+            flattenedVertices.push_back(0.f);
         };
 
     for (int i = 0; i < m_indices.size(); ++i)
@@ -66,14 +67,14 @@ void RenderTrigSet<Dim>::initializeGLResources()
     gl->glBufferData(GL_ARRAY_BUFFER, flattenedVertices.size() * sizeof(float), flattenedVertices.data(), GL_STATIC_DRAW);
 
     gl->glEnableVertexAttribArray(0);
-    gl->glVertexAttribPointer(0, Dim, GL_FLOAT, GL_FALSE, 3 * Dim * sizeof(float), nullptr);
+    gl->glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 3 * 4 * sizeof(float), nullptr);
     gl->glEnableVertexAttribArray(1);
-    gl->glVertexAttribPointer(1, Dim, GL_FLOAT, GL_FALSE, 3 * Dim * sizeof(float), reinterpret_cast<void*>(Dim * sizeof(float)));
+    gl->glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, 3 * 4 * sizeof(float), reinterpret_cast<void*>(4 * sizeof(float)));
     gl->glEnableVertexAttribArray(2);
-    gl->glVertexAttribPointer(2, Dim, GL_FLOAT, GL_FALSE, 3 * Dim * sizeof(float), reinterpret_cast<void*>(2 * Dim * sizeof(float)));
+    gl->glVertexAttribPointer(2, 4, GL_FLOAT, GL_FALSE, 3 * 4 * sizeof(float), reinterpret_cast<void*>(2 * 4 * sizeof(float)));
     gl->glBindVertexArray(0);
 
-    m_indexCount = static_cast<int>(flattenedVertices.size() / (3 * Dim));
+    m_indexCount = static_cast<int>(flattenedVertices.size() / (3 * 4));
 
     m_initialized = true;
 }
