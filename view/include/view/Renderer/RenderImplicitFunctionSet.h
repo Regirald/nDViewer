@@ -1,28 +1,22 @@
 #pragma once
-#include <QOpenGLExtraFunctions>
-#include <QOpenGLShaderProgram>
+#include <memory>
+#include <string>
 
-#include "Renderer/Renderer.h"
+#include "Renderer/RenderImplicitFunction.h"
 #include "model/ImplicitFunctionSet.h"
 
 template <size_t Dim>
-class RenderImplicitFunctionSet : public Renderer
+class RenderImplicitFunctionSet : public RenderImplicitFunction<Dim>
 {
 public:
 	explicit RenderImplicitFunctionSet(std::unique_ptr<ImplicitFunctionSet<Dim>> implicitFunctionSet);
-	~RenderImplicitFunctionSet();
 
-	void initializeGLResources();
-	void render(const ndv::RenderContext& context) override;
+protected:
+	std::string vertexShader() const override;
+	std::string fragmentShader() const override;
+	void setFunctionUniforms() override;
+	void configureDrawState() override;
+	void drawGeometry() override;
 
 	std::unique_ptr<ImplicitFunctionSet<Dim>> m_implicitFunctionSet;
-
-	QOpenGLShaderProgram m_program;
-	QOpenGLExtraFunctions* gl = nullptr;
-
-	bool m_initialized = false;
-
-	GLuint m_fullscreenVAO = 0;
-	GLuint m_fullscreenVBO = 0;
-
 };
